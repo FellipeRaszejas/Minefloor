@@ -1,0 +1,266 @@
+@import 'tailwindcss';
+
+/*
+ * Temas por variáveis CSS (kb/07-temas-e-visual.md).
+ * Sprint 0 traz só o tema base; os demais chegam na Sprint 3.
+ */
+:root,
+[data-theme='classic'] {
+  --mf-bg: #e2e8f0;
+  --mf-surface: #f8fafc;
+  --mf-text: #0f172a;
+  --mf-muted: #64748b;
+  --mf-accent: #2563eb;
+  --mf-cell-closed: #b8c4d4;
+  --mf-cell-closed-edge: #8a9ab0;
+  --mf-cell-open: #eef2f7;
+  --mf-start: #22c55e;
+  --mf-ok: #16a34a;
+  --mf-warn: #d97706;
+  --mf-n1: #1d4ed8;
+  --mf-n2: #15803d;
+  --mf-n3: #dc2626;
+  --mf-n4: #1e3a8a;
+  --mf-n5: #7f1d1d;
+  --mf-n6: #0e7490;
+  --mf-n7: #111827;
+  --mf-n8: #6b7280;
+}
+
+@theme inline {
+  --color-bg: var(--mf-bg);
+  --color-surface: var(--mf-surface);
+  --color-ink: var(--mf-text);
+  --color-muted: var(--mf-muted);
+  --color-accent: var(--mf-accent);
+  --color-ok: var(--mf-ok);
+  --color-warn: var(--mf-warn);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mf-bg);
+  color: var(--mf-text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Célula do tabuleiro: só CSS, nunca Framer Motion (D5). */
+.mf-cell {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--mf-cell-closed);
+  box-shadow: inset 0 -2px 0 var(--mf-cell-closed-edge);
+}
+
+.mf-cell[data-start='true'] {
+  background: var(--mf-start);
+  animation: mf-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes mf-pulse {
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+/* ---------- Tabuleiro jogável ---------- */
+
+.mf-board {
+  display: grid;
+  gap: 2px; /* GAP em GameBoard.tsx */
+  padding: 6px; /* BOARD_PADDING em GameBoard.tsx */
+  width: max-content;
+  border-radius: 10px;
+  background: var(--mf-cell-closed-edge);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.mf-board .mf-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: auto;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mf-glyph {
+  display: block;
+  pointer-events: none;
+}
+
+.mf-cell[data-kind='start'] {
+  background: var(--mf-start);
+  animation: mf-pulse 1.6s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  .mf-board[data-status='ready'] .mf-cell[data-kind='closed']:hover,
+  .mf-board[data-status='playing'] .mf-cell[data-kind='closed']:hover,
+  .mf-board[data-status='playing'] .mf-cell[data-kind='flag']:hover {
+    filter: brightness(1.08);
+  }
+}
+
+.mf-board .mf-cell:active {
+  filter: brightness(0.95);
+}
+
+/* Célula aberta: animação com atraso por célula (--d) = efeito onda. */
+.mf-cell[data-kind='open'] {
+  background: var(--mf-cell-open);
+  box-shadow: none;
+  cursor: default;
+  animation: mf-uncover 200ms ease-out backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+.mf-cell[data-kind='open'] .mf-glyph {
+  animation: mf-pop 220ms ease-out backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+.mf-cell[data-n='1'] { color: var(--mf-n1); }
+.mf-cell[data-n='2'] { color: var(--mf-n2); }
+.mf-cell[data-n='3'] { color: var(--mf-n3); }
+.mf-cell[data-n='4'] { color: var(--mf-n4); }
+.mf-cell[data-n='5'] { color: var(--mf-n5); }
+.mf-cell[data-n='6'] { color: var(--mf-n6); }
+.mf-cell[data-n='7'] { color: var(--mf-n7); }
+.mf-cell[data-n='8'] { color: var(--mf-n8); }
+
+.mf-cell[data-kind='flag'] .mf-glyph {
+  animation: mf-plant 240ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  font-size: 0.85em;
+}
+
+/* Derrota: bomba que explodiu. */
+.mf-cell[data-kind='exploded'] {
+  background: #ef4444;
+  box-shadow: none;
+  animation: mf-boom 420ms ease-out;
+}
+
+/* Derrota: bombas não marcadas surgem uma a uma (--d). */
+.mf-cell[data-kind='mine'] {
+  background: #fecaca;
+  box-shadow: none;
+  animation: mf-uncover 220ms ease-out backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+.mf-cell[data-kind='mine'] .mf-glyph {
+  font-size: 0.85em;
+  animation: mf-pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Derrota: bandeira errada recebe um X. */
+.mf-cell[data-kind='wrong'] {
+  position: relative;
+}
+
+.mf-cell[data-kind='wrong'] .mf-glyph {
+  font-size: 0.85em;
+  opacity: 0.55;
+}
+
+.mf-cell[data-kind='wrong']::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #dc2626;
+  font-size: 1.25em;
+  font-weight: 900;
+  animation: mf-pop 260ms ease-out backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+.mf-board[data-status='won'] .mf-cell,
+.mf-board[data-status='lost'] .mf-cell {
+  cursor: default;
+}
+
+/* Tremor da tela na explosão. */
+.mf-shake {
+  animation: mf-shake 450ms ease-in-out;
+}
+
+.mf-banner {
+  animation: mf-slide 260ms ease-out;
+}
+
+@keyframes mf-uncover {
+  from {
+    background: var(--mf-cell-closed);
+    box-shadow: inset 0 -2px 0 var(--mf-cell-closed-edge);
+  }
+}
+
+@keyframes mf-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes mf-plant {
+  from {
+    opacity: 0;
+    transform: translateY(-60%) scale(1.3);
+  }
+}
+
+@keyframes mf-boom {
+  0% {
+    transform: scale(1);
+    filter: brightness(2.2);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+}
+
+@keyframes mf-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-6px, 2px); }
+  30% { transform: translate(5px, -3px); }
+  45% { transform: translate(-4px, 3px); }
+  60% { transform: translate(3px, -2px); }
+  80% { transform: translate(-2px, 1px); }
+}
+
+@keyframes mf-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf-cell[data-start='true'],
+  .mf-cell[data-kind='start'],
+  .mf-shake,
+  .mf-board .mf-cell,
+  .mf-board .mf-glyph,
+  .mf-cell[data-kind='wrong']::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

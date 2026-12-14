@@ -1,0 +1,128 @@
+{
+  "app": {
+    "title": "Minefloor",
+    "tagline": "Campo minado moderno"
+  },
+  "lang": {
+    "label": "Idioma",
+    "pt-BR": "Português",
+    "en": "English",
+    "es": "Español"
+  },
+  "api": {
+    "checking": "Conectando…",
+    "online": "Servidor online",
+    "offline": "Modo offline"
+  },
+  "daily": {
+    "title": "Desafio Diário",
+    "date": "Data (UTC)",
+    "code": "Código do mapa",
+    "copy": "Copiar código",
+    "copied": "Copiado!",
+    "mines": "{{count}} bombas",
+    "start": "A célula verde é o início seguro, igual para todos.",
+    "sourceServer": "Mapa do dia fornecido pelo servidor.",
+    "sourceLocal": "Servidor indisponível: mapa do dia calculado no próprio aparelho.",
+    "play": "Jogar o Desafio Diário",
+    "practice": "Treinar o diário",
+    "doneWon": "Hoje você venceu: {{time}} · {{score}} pts",
+    "doneLost": "Hoje você perdeu. Pode treinar à vontade: só a primeira tentativa conta.",
+    "started": "Sua tentativa de hoje já começou. As próximas são treino.",
+    "bonus": "Primeira vitória do dia: +{{coins}} moedas de bônus."
+  },
+  "difficulty": {
+    "label": "Dificuldade",
+    "easy": "Fácil",
+    "medium": "Médio",
+    "hard": "Difícil",
+    "extreme": "Extremo"
+  },
+  "size": {
+    "label": "Tamanho",
+    "small": "Pequeno",
+    "medium": "Médio",
+    "large": "Grande",
+    "custom": "Personalizado",
+    "width": "Largura",
+    "height": "Altura",
+    "errorRange": "Use valores entre {{min}} e {{max}}.",
+    "errorMobile": "No celular o limite é {{max}} células (ex.: 50x50)."
+  },
+  "mode": {
+    "label": "Modo",
+    "CL": "Clássico",
+    "TA": "Contra o Tempo",
+    "CLHint": "O tempo conta a partir de 00:00. Limpe no menor tempo.",
+    "TAHint": "Você tem {{time}}. Se zerar antes de limpar, perde."
+  },
+  "controls": {
+    "label": "Controles",
+    "invert": "Inverter botões (esquerdo marca bandeira, direito abre)",
+    "leftHanded": "Modo canhoto (barra de ações à esquerda)"
+  },
+  "newGame": {
+    "title": "Novo jogo",
+    "play": "Jogar",
+    "continue": "Continuar partida",
+    "continueHint": "{{size}} · {{difficulty}} · {{mode}}"
+  },
+  "game": {
+    "minesLeft": "Bombas restantes",
+    "time": "Tempo",
+    "timeLeft": "Tempo restante",
+    "restart": "Reiniciar (R)",
+    "menu": "Menu",
+    "dig": "Cavar",
+    "flag": "Bandeira",
+    "inputMode": "Ação do toque",
+    "won": "Você venceu!",
+    "wonDetail": "Campo limpo em {{time}}.",
+    "lost": "Boom!",
+    "lostDetail": "Você acertou uma bomba.",
+    "timeout": "Tempo esgotado!",
+    "timeoutDetail": "O cronômetro chegou a 00:00.",
+    "playAgain": "Jogar de novo (R)",
+    "hintDesktop": "Esquerdo abre · Direito marca bandeira · Clique num número para abrir os vizinhos · R reinicia",
+    "hintDesktopInverted": "Direito abre · Esquerdo marca bandeira · Clique num número para abrir os vizinhos · R reinicia",
+    "hintTouchDig": "Toque para cavar · Segure para marcar bandeira",
+    "hintTouchFlag": "Toque para marcar bandeira · Segure para cavar",
+    "daily": "Desafio Diário",
+    "seed": "Mapa por código"
+  },
+  "footer": {
+    "sprint": "Sprint 2 · Progressão local"
+  },
+  "seed": {
+    "title": "Jogar por código",
+    "placeholder": "Cole o código (ex.: S16x16-D2-CL-ab3f9k)",
+    "play": "Jogar",
+    "invalid": "Código inválido. Formato: S<largura>x<altura>-D<1 a 4>-<CL ou TA>-<letras e números>.",
+    "generate": "Gerar um código com a configuração do Novo jogo",
+    "hint": "Mesmo código = mesmo mapa para qualquer pessoa. Partidas por código não contam para recordes nem dão moedas."
+  },
+  "coins": {
+    "label": "Moedas"
+  },
+  "records": {
+    "title": "Seus recordes neste formato",
+    "empty": "Nenhuma vitória neste formato ainda.",
+    "bestTime": "Melhor tempo",
+    "bestScore": "Melhor pontuação",
+    "pts": "pts"
+  },
+  "result": {
+    "score": "{{score}} pontos",
+    "breakdown": "Base {{base}} × velocidade {{bonus}}",
+    "coins": "+{{coins}} moedas",
+    "dailyBonus": "+{{coins}} bônus do diário",
+    "newBestScore": "Nova melhor pontuação!",
+    "newBestTime": "Novo melhor tempo!",
+    "rank": "#{{rank}} no seu top 10",
+    "practice": "Treino: não conta para recordes nem moedas.",
+    "share": "Compartilhar",
+    "copied": "Copiado!",
+    "png": "Salvar imagem",
+    "code": "Código do mapa"
+  }
+}

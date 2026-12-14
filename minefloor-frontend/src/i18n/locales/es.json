@@ -1,0 +1,128 @@
+{
+  "app": {
+    "title": "Minefloor",
+    "tagline": "Buscaminas moderno"
+  },
+  "lang": {
+    "label": "Idioma",
+    "pt-BR": "Português",
+    "en": "English",
+    "es": "Español"
+  },
+  "api": {
+    "checking": "Conectando…",
+    "online": "Servidor en línea",
+    "offline": "Modo sin conexión"
+  },
+  "daily": {
+    "title": "Desafío Diario",
+    "date": "Fecha (UTC)",
+    "code": "Código del mapa",
+    "copy": "Copiar código",
+    "copied": "¡Copiado!",
+    "mines": "{{count}} minas",
+    "start": "La celda verde es el inicio seguro, igual para todos.",
+    "sourceServer": "Mapa del día proporcionado por el servidor.",
+    "sourceLocal": "Servidor no disponible: mapa del día calculado en este dispositivo.",
+    "play": "Jugar el Desafío Diario",
+    "practice": "Practicar el diario",
+    "doneWon": "Hoy ganaste: {{time}} · {{score}} pts",
+    "doneLost": "Hoy perdiste. Practica cuanto quieras: solo cuenta el primer intento.",
+    "started": "Tu intento de hoy ya empezó. Los siguientes son práctica.",
+    "bonus": "Primera victoria del día: +{{coins}} monedas de bonificación."
+  },
+  "difficulty": {
+    "label": "Dificultad",
+    "easy": "Fácil",
+    "medium": "Medio",
+    "hard": "Difícil",
+    "extreme": "Extremo"
+  },
+  "size": {
+    "label": "Tamaño",
+    "small": "Pequeño",
+    "medium": "Mediano",
+    "large": "Grande",
+    "custom": "Personalizado",
+    "width": "Ancho",
+    "height": "Alto",
+    "errorRange": "Usa valores entre {{min}} y {{max}}.",
+    "errorMobile": "En el móvil el límite es {{max}} celdas (ej.: 50x50)."
+  },
+  "mode": {
+    "label": "Modo",
+    "CL": "Clásico",
+    "TA": "Contrarreloj",
+    "CLHint": "El tiempo cuenta desde 00:00. Despeja el campo lo más rápido posible.",
+    "TAHint": "Tienes {{time}}. Si llega a cero antes de despejar, pierdes."
+  },
+  "controls": {
+    "label": "Controles",
+    "invert": "Invertir botones (izquierdo pone bandera, derecho abre)",
+    "leftHanded": "Modo zurdo (barra de acciones a la izquierda)"
+  },
+  "newGame": {
+    "title": "Nueva partida",
+    "play": "Jugar",
+    "continue": "Continuar partida",
+    "continueHint": "{{size}} · {{difficulty}} · {{mode}}"
+  },
+  "game": {
+    "minesLeft": "Minas restantes",
+    "time": "Tiempo",
+    "timeLeft": "Tiempo restante",
+    "restart": "Reiniciar (R)",
+    "menu": "Menú",
+    "dig": "Cavar",
+    "flag": "Bandera",
+    "inputMode": "Acción del toque",
+    "won": "¡Ganaste!",
+    "wonDetail": "Campo despejado en {{time}}.",
+    "lost": "¡Boom!",
+    "lostDetail": "Pisaste una mina.",
+    "timeout": "¡Se acabó el tiempo!",
+    "timeoutDetail": "El reloj llegó a 00:00.",
+    "playAgain": "Jugar de nuevo (R)",
+    "hintDesktop": "Izquierdo abre · Derecho pone bandera · Clic en un número para abrir sus vecinas · R reinicia",
+    "hintDesktopInverted": "Derecho abre · Izquierdo pone bandera · Clic en un número para abrir sus vecinas · R reinicia",
+    "hintTouchDig": "Toca para cavar · Mantén pulsado para poner bandera",
+    "hintTouchFlag": "Toca para poner bandera · Mantén pulsado para cavar",
+    "daily": "Desafío Diario",
+    "seed": "Mapa por código"
+  },
+  "footer": {
+    "sprint": "Sprint 2 · Progresión local"
+  },
+  "seed": {
+    "title": "Jugar por código",
+    "placeholder": "Pega el código (ej.: S16x16-D2-CL-ab3f9k)",
+    "play": "Jugar",
+    "invalid": "Código no válido. Formato: S<ancho>x<alto>-D<1 a 4>-<CL o TA>-<letras y números>.",
+    "generate": "Generar un código con la configuración de Nueva partida",
+    "hint": "Mismo código = mismo mapa para cualquiera. Las partidas por código no cuentan para récords ni dan monedas."
+  },
+  "coins": {
+    "label": "Monedas"
+  },
+  "records": {
+    "title": "Tus récords en este formato",
+    "empty": "Aún no hay victorias en este formato.",
+    "bestTime": "Mejor tiempo",
+    "bestScore": "Mejor puntuación",
+    "pts": "pts"
+  },
+  "result": {
+    "score": "{{score}} puntos",
+    "breakdown": "Base {{base}} × velocidad {{bonus}}",
+    "coins": "+{{coins}} monedas",
+    "dailyBonus": "+{{coins}} bonificación del diario",
+    "newBestScore": "¡Nueva mejor puntuación!",
+    "newBestTime": "¡Nuevo mejor tiempo!",
+    "rank": "#{{rank}} en tu top 10",
+    "practice": "Práctica: no cuenta para récords ni monedas.",
+    "share": "Compartir",
+    "copied": "¡Copiado!",
+    "png": "Guardar imagen",
+    "code": "Código del mapa"
+  }
+}

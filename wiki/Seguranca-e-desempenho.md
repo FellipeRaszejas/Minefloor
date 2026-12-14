@@ -1,0 +1,60 @@
+# Segurança e desempenho
+
+Uma avaliação **honesta do estado atual** (Fase A). Não é uma auditoria profissional: é o que foi verificado, o que é aceito de propósito e o que precisa ser feito antes de publicar.
+
+## Segurança
+
+### O que está em boa situação
+| Ponto | Situação |
+|---|---|
+| Superfície de ataque do backend | Pequena: 3 rotas `GET` que não recebem parâmetros nem devolvem dado sensível |
+| Entrada do usuário | O único texto digitado que vira lógica é o **código de seed**; passa por validação de formato e de limites (`parseSeedCode` / `SeedCode.parse`) antes de ser usado |
+| Injeção de código na tela (XSS) | O React escapa os textos por padrão; o projeto não usa `dangerouslySetInnerHTML` |
+| Dependências do frontend | `npm audit` sem vulnerabilidades conhecidas (verificado em 2026-12-14) |
+| Segredos | Não há senha, chave ou token no repositório; arquivos `.env` estão no `.gitignore` |
+| Endpoints de gerenciamento | Apenas `health` está exposto no Actuator |
+| Detalhes de erro | O perfil `prod` esconde mensagens e rastros de erro |
+| Documentação da API (Swagger) | Ligada em desenvolvimento; **desligada no perfil `prod`** |
+
+### Riscos aceitos na Fase A (e quando mudam)
+| Risco | Por que é aceito | Quando muda |
+|---|---|---|
+| O jogador pode editar moedas, recordes e partida salva pelas ferramentas do navegador | Tudo é local e individual: só enganaria a si mesmo | Fase B: o servidor valida partidas e guarda ranking e moedas |
+| Não há login | Não há dados de usuário | Fase B (Spring Security + JWT) |
+| Não há limite de requisições | As rotas são leves e públicas | Fase B (Redis) |
+| O Desafio Diário offline usa o relógio do aparelho | É um plano B de conveniência; online a data vem do servidor | Ranking do diário só vale com servidor (Fase B) |
+
+### Pendências antes de publicar na internet
+- [ ] Servir front e back **na mesma origem** (ou configurar CORS de forma restrita). Hoje não há CORS configurado: em desenvolvimento o Vite faz *proxy*.
+- [ ] Usar **HTTPS** (normalmente feito pela hospedagem ou por um proxy reverso).
+- [ ] Executar o backend com `SPRING_PROFILES_ACTIVE=prod`.
+- [ ] Definir cabeçalhos de segurança no servidor que entrega o frontend (ex.: `Content-Security-Policy`, `X-Content-Type-Options`).
+- [ ] Rodar `npm audit` e atualizar dependências antes de cada publicação; acompanhar avisos do Spring Boot.
+- [ ] Revisar o que a hospedagem registra em logs.
+- [ ] Na Fase B: revisar autenticação, senhas (hash com algoritmo adequado), limites de requisições e validação de entrada em **todas** as rotas.
+
+## Desempenho
+
+### Medido
+| Operação | Resultado | Meta |
+|---|---|---|
+| Gerar um 100x100 Extremo | < 50 ms (teste automático) | < 50 ms |
+| Abrir em cadeia um 100x100 | < 50 ms (teste automático) | < 50 ms |
+| Gerar + primeiro clique num 50x50 Extremo | < 50 ms (teste automático) | < 50 ms |
+| Clique + redesenho da tela num 100x100 (10 mil células) | ~16 ms (navegador, computador) | fluido |
+
+### Decisões que protegem o desempenho
+- Tabuleiro em arrays compactos (`Uint8Array`), não objetos por célula.
+- Abertura em cadeia com fila e laço (não recursão), em tempo proporcional ao número de células.
+- `React.memo` nas células e no tabuleiro: abrir uma célula não redesenha as demais, e o cronômetro não redesenha o tabuleiro.
+- Um único ouvinte de eventos no tabuleiro (em vez de milhares).
+- Animações feitas pelo navegador (CSS) com atraso por célula, não quadro a quadro em JavaScript.
+- No celular, limite de 2.500 células (com plano de cortar para 1.250 se travar).
+
+### Limites conhecidos e plano
+| Limite | Plano |
+|---|---|
+| 10 mil elementos de célula no DOM em mapas 100x100 | **Virtualização** (Sprint 5): só desenhar o que está visível |
+| A partida é salva por inteiro a cada ação (texto com as bombas e o estado) | Aceitável hoje; se pesar em mapas grandes, gravar com intervalo mínimo (*debounce*) |
+| Sem teste de desempenho real em celulares | Validar em aparelhos reais antes da Sprint 5 |
+| Modo "sem adivinhação" exige gerar e testar muitos mapas | Roda em *Web Worker* (fora da tela principal), com animação de "gerando mapa" e densidade limitada (Sprint 8) |

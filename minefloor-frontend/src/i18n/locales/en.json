@@ -1,0 +1,128 @@
+{
+  "app": {
+    "title": "Minefloor",
+    "tagline": "Modern minesweeper"
+  },
+  "lang": {
+    "label": "Language",
+    "pt-BR": "Português",
+    "en": "English",
+    "es": "Español"
+  },
+  "api": {
+    "checking": "Connecting…",
+    "online": "Server online",
+    "offline": "Offline mode"
+  },
+  "daily": {
+    "title": "Daily Challenge",
+    "date": "Date (UTC)",
+    "code": "Map code",
+    "copy": "Copy code",
+    "copied": "Copied!",
+    "mines": "{{count}} mines",
+    "start": "The green cell is the safe start, the same for everyone.",
+    "sourceServer": "Today's map provided by the server.",
+    "sourceLocal": "Server unavailable: today's map computed on this device.",
+    "play": "Play the Daily Challenge",
+    "practice": "Practice the daily",
+    "doneWon": "You won today: {{time}} · {{score}} pts",
+    "doneLost": "You lost today. Practice as much as you like: only the first attempt counts.",
+    "started": "Your attempt for today has already started. Later ones are practice.",
+    "bonus": "First win of the day: +{{coins}} bonus coins."
+  },
+  "difficulty": {
+    "label": "Difficulty",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "extreme": "Extreme"
+  },
+  "size": {
+    "label": "Size",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large",
+    "custom": "Custom",
+    "width": "Width",
+    "height": "Height",
+    "errorRange": "Use values between {{min}} and {{max}}.",
+    "errorMobile": "On phones the limit is {{max}} cells (e.g. 50x50)."
+  },
+  "mode": {
+    "label": "Mode",
+    "CL": "Classic",
+    "TA": "Time Attack",
+    "CLHint": "The clock counts up from 00:00. Clear it as fast as you can.",
+    "TAHint": "You have {{time}}. If it runs out before you clear the board, you lose."
+  },
+  "controls": {
+    "label": "Controls",
+    "invert": "Swap buttons (left flags, right opens)",
+    "leftHanded": "Left-handed mode (action bar on the left)"
+  },
+  "newGame": {
+    "title": "New game",
+    "play": "Play",
+    "continue": "Continue game",
+    "continueHint": "{{size}} · {{difficulty}} · {{mode}}"
+  },
+  "game": {
+    "minesLeft": "Mines left",
+    "time": "Time",
+    "timeLeft": "Time left",
+    "restart": "Restart (R)",
+    "menu": "Menu",
+    "dig": "Dig",
+    "flag": "Flag",
+    "inputMode": "Tap action",
+    "won": "You win!",
+    "wonDetail": "Board cleared in {{time}}.",
+    "lost": "Boom!",
+    "lostDetail": "You hit a mine.",
+    "timeout": "Time's up!",
+    "timeoutDetail": "The clock reached 00:00.",
+    "playAgain": "Play again (R)",
+    "hintDesktop": "Left opens · Right flags · Click a number to open its neighbors · R restarts",
+    "hintDesktopInverted": "Right opens · Left flags · Click a number to open its neighbors · R restarts",
+    "hintTouchDig": "Tap to dig · Hold to flag",
+    "hintTouchFlag": "Tap to flag · Hold to dig",
+    "daily": "Daily Challenge",
+    "seed": "Map by code"
+  },
+  "footer": {
+    "sprint": "Sprint 2 · Local progression"
+  },
+  "seed": {
+    "title": "Play by code",
+    "placeholder": "Paste the code (e.g. S16x16-D2-CL-ab3f9k)",
+    "play": "Play",
+    "invalid": "Invalid code. Format: S<width>x<height>-D<1 to 4>-<CL or TA>-<letters and digits>.",
+    "generate": "Generate a code with the New game settings",
+    "hint": "Same code = same map for anyone. Games by code do not count for records or give coins."
+  },
+  "coins": {
+    "label": "Coins"
+  },
+  "records": {
+    "title": "Your records for this format",
+    "empty": "No wins in this format yet.",
+    "bestTime": "Best time",
+    "bestScore": "Best score",
+    "pts": "pts"
+  },
+  "result": {
+    "score": "{{score}} points",
+    "breakdown": "Base {{base}} × speed {{bonus}}",
+    "coins": "+{{coins}} coins",
+    "dailyBonus": "+{{coins}} daily bonus",
+    "newBestScore": "New best score!",
+    "newBestTime": "New best time!",
+    "rank": "#{{rank}} in your top 10",
+    "practice": "Practice: does not count for records or coins.",
+    "share": "Share",
+    "copied": "Copied!",
+    "png": "Save image",
+    "code": "Map code"
+  }
+}

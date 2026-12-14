@@ -1,0 +1,42 @@
+# Testes
+
+## Como rodar
+```powershell
+npm test
+```
+Roda o frontend (Vitest) e o backend (JUnit). Separado:
+```powershell
+npm run test:frontend
+```
+```powershell
+npm run test:backend
+```
+
+## O que existe hoje
+
+| Camada | Ferramenta | Quantidade | Arquivo | O que cobre |
+|---|---|---|---|---|
+| Frontend | Vitest | 23 | `engine/engine.test.ts` | PRNG e mapas idênticos aos do Java, vizinhos, códigos de seed, primeiro clique seguro (200 mapas), tempo de geração |
+| Frontend | Vitest | 22 | `engine/game.test.ts` | Abrir em cadeia, bandeiras, chording, vitória e derrota, relógio, Contra o Tempo, salvar e restaurar, desempenho do 100x100 |
+| Frontend | Vitest | 14 | `engine/score.test.ts` | Pontuação, moedas, tipos de partida, resumo em emojis, recordes |
+| Backend | JUnit 5 | 17 | `SharedFixturesTest` | O motor Java gera o mesmo que o TypeScript (PRNG, mapas, diário) |
+| Backend | JUnit 5 + MockMvc | 4 | `ApiEndpointsTest` | `/api/health`, `/api/time`, `/api/daily` (com o relógio parado) e o Swagger |
+| Ponta a ponta | Playwright | 2 | `e2e/home.spec.ts` | Diário vindo do servidor e troca de idioma (precisam de front e back rodando) |
+
+## Ideias por trás dos testes
+
+**Testes de unidade do motor.** Como o motor não depende de tela, dá para testar o jogo inteiro rapidamente (cerca de meio segundo para todos), com tabuleiros pequenos desenhados à mão para casos específicos.
+
+**Teste de contrato entre linguagens.** Os dados em `shared/fixtures/` são lidos pelo teste do frontend **e** pelo do backend. É a garantia de que os dois geram o mesmo mapa a partir do mesmo código. Se você mudar um dos lados, o outro teste quebra.
+
+**Relógio controlado.** Nem o motor nem os controllers consultam "agora" por conta própria: o tempo é entregue de fora. Assim os testes usam horas fixas (ex.: 23:30 UTC, que é um dia diferente em Tóquio) e nunca ficam instáveis.
+
+**Desempenho como teste.** Há verificações de tempo no próprio conjunto: gerar 100x100 Extremo e abrir 100x100 em cadeia em menos de 50 ms; 50x50 Extremo (geração + primeiro clique) em menos de 50 ms.
+
+## O que ainda não é coberto por testes automáticos
+- A tela (componentes React): foi verificada manualmente no navegador. Testes automáticos de tela entram junto com o Playwright.
+- Gestos de toque reais em um celular de verdade (foram simulados).
+- Copiar para a área de transferência e baixar o PNG (dependem de permissões do navegador).
+
+## Integração contínua
+O arquivo `.github/workflows/ci.yml` roda, a cada alteração enviada ao GitHub: verificação de tipos, testes e build do frontend; testes do backend.

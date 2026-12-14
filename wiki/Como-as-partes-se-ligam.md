@@ -1,0 +1,176 @@
+# Como as partes se ligam
+
+Esta página segue **o caminho de uma ação de ponta a ponta**, mostrando quais arquivos entram em cada passo. Use-a para descobrir "onde eu mexo para mudar X".
+
+Os nomes entre `crases` são arquivos ou funções reais do projeto. Para a explicação de cada peça, veja o [Guia do Frontend](Guia-do-Frontend) e o [Guia do Backend](Guia-do-Backend).
+
+---
+
+## 1. Abrir o jogo
+
+```mermaid
+sequenceDiagram
+    participant N as Navegador
+    participant M as main.tsx / App.tsx
+    participant H as Home
+    participant AS as appStore
+    participant C as api/client.ts
+    participant B as Backend (Spring)
+    participant PS as progressStore
+    participant DB as IndexedDB
+
+    N->>M: carrega a página
+    M->>H: mostra a tela inicial
+    H->>AS: bootstrap()
+    AS->>C: fetchHealth() e fetchDaily() em paralelo
+    C->>B: GET /api/health  e  GET /api/daily
+    alt servidor respondeu
+        B-->>C: UP + {date, seedCode, config}
+        C-->>AS: online, source="server"
+    else sem resposta em 3 s
+        C-->>AS: offline, diário calculado no aparelho (source="local")
+    end
+    H->>PS: load(data do diário)
+    PS->>DB: lê moedas e a tentativa de hoje
+```
+
+**Pontos para guardar**
+- As duas perguntas à API acontecem **ao mesmo tempo** (`Promise.all`), não uma depois da outra.
+- Se o servidor falhar, o jogo continua: o front calcula o diário com `dailySeedCode(data)`, a mesma regra do Java.
+
+---
+
+## 2. Clicar numa célula
+
+```mermaid
+sequenceDiagram
+    participant U as Jogador
+    participant GB as GameBoard (render/)
+    participant GS as gameStore
+    participant G as Game (engine/game.ts)
+    participant SV as savegame (localStorage)
+    participant R as React
+
+    U->>GB: pointerdown + pointerup na célula
+    GB->>GB: decide a ação (mouse esq/dir, toque curto/longo, modo da barra)
+    GB->>GS: dig(id) ou flag(id)
+    GS->>G: reveal(id, now) / toggleFlag / chord
+    G-->>GS: {opened:[{cell,dist}], exploded, changed}
+    GS->>GS: version+1, guarda "lastOpened" (distâncias)
+    GS->>SV: writeSave(game)
+    GS->>R: avisa quem assina o store
+    R->>GB: redesenha só as células que mudaram
+    Note over GB: CSS anima cada célula com atraso = distância (onda)
+```
+
+**Pontos para guardar**
+- O componente **não decide regra**; ele só traduz o gesto em "cavar" ou "marcar".
+- O motor devolve **o que mudou**, e a tela anima isso.
+- A cada ação, a partida é salva. Se a aba fechar agora, nada se perde.
+
+**Quer mudar...?**
+| Quero mudar | Arquivo |
+|---|---|
+| uma regra (ex.: o que o chording faz) | `engine/game.ts` |
+| um gesto (ex.: tempo do toque longo) | `render/GameBoard.tsx` (constante `LONG_PRESS_MS`) |
+| a animação da onda | `render/timeline.ts` e `index.css` |
+
+---
+
+## 3. A partida termina
+
+```mermaid
+sequenceDiagram
+    participant GS as gameStore
+    participant G as Game
+    participant Q as fila de gravações
+    participant PS as progressStore
+    participant SC as score.ts / ranking.ts
+    participant DB as IndexedDB
+    participant GS2 as tela (ResultBanner)
+
+    GS->>G: (ação final) status = won / lost
+    GS->>GS: apaga o save (partida acabou)
+    GS->>Q: enqueue(recordFinished(game))
+    Q->>PS: recordFinished(game)
+    PS->>PS: define se é treino (código ou diário repetido)
+    PS->>SC: computeScore, coinsFor
+    PS->>DB: lê resultados anteriores do mesmo formato
+    PS->>SC: recordFlags(anteriores, novo)  → bateu recorde?
+    PS->>DB: grava o resultado, atualiza moedas, registra o diário
+    PS-->>GS: resumo {pontos, moedas, recordes}
+    GS->>GS2: mostra o resultado
+```
+
+**Pontos para guardar**
+- Quem **calcula** (`score.ts`, `ranking.ts`) é separado de quem **grava** (`db.ts`). Dá para testar a conta sem banco.
+- O resultado só é mostrado se você ainda está nessa partida (evita mostrar resultado velho se você já reiniciou).
+- Na derrota, o resultado aparece só **depois** da animação lenta dos erros.
+
+---
+
+## 4. Desafio Diário
+
+```mermaid
+flowchart LR
+    A["Backend<br/>DailyController<br/>data UTC → código"] -->|"GET /api/daily"| B["api/client.ts"]
+    B --> C["Home<br/>botão do diário"]
+    C -->|"playCode(código, data)"| D["gameStore<br/>cria Game.seeded"]
+    D --> E["Game: mapa já gerado<br/>célula inicial verde"]
+    E -->|"1º clique"| F["progressStore.markDailyStarted<br/>(a tentativa que conta)"]
+    E -->|"fim"| G["recordFinished<br/>conta só se for a 1ª tentativa"]
+```
+
+- O **código do dia** é `S16x16-D2-CL-d` + `AAAAMMDD`. Mesmo código ⇒ mesmo mapa para todos (ver seção 6).
+- Cada tentativa recebe um `attemptId`. Só a que está registrada como "a do dia" conta; as outras são treino.
+
+---
+
+## 5. Fechar a aba e voltar
+
+```mermaid
+flowchart TD
+    A["Aba fica oculta<br/>ou página fecha"] --> B["visibilitychange / pagehide"]
+    B --> C["gameStore.pause()<br/>pausa o relógio e grava"]
+    C --> D[("localStorage mf:save")]
+    E["Você reabre o jogo"] --> F["gameStore lê o save<br/>hasSave = true"]
+    F --> G["Home mostra 'Continuar partida'"]
+    G --> H["Game.deserialize + resume"]
+    D --> F
+```
+
+O relógio **não corre** com a aba fechada: ao salvar, o tempo decorrido é guardado e só volta a contar quando você retoma.
+
+---
+
+## 6. O mesmo mapa em TypeScript e em Java (o "contrato")
+
+```mermaid
+flowchart TB
+    FX[("shared/fixtures/*.json<br/>sementes → bombas esperadas")]
+    TS["minefloor-frontend<br/>engine.test.ts"]
+    JV["minefloor-backend<br/>SharedFixturesTest"]
+    GEN["npm run fixtures<br/>(gera os arquivos a partir do TS)"]
+    GEN --> FX
+    FX --> TS
+    FX --> JV
+```
+
+Existem **duas implementações** do gerador de mapas (TypeScript e Java). Nada impede que, por engano, elas passem a gerar mapas diferentes. A proteção são os arquivos em `shared/fixtures/`: ambos os lados testam contra **os mesmos números esperados**. Se alguém alterar um lado, o teste do outro quebra.
+
+Regra de ouro: **se mudar o algoritmo de geração, mude os dois lados, regenere os fixtures e rode os dois conjuntos de testes** (`npm test`).
+
+---
+
+## 7. Onde cada dado mora
+
+| Dado | Onde | Quem lê/escreve |
+|---|---|---|
+| Partida em andamento | `localStorage` chave `mf:save` | `storage/savegame.ts` |
+| Preferências | `localStorage` chave `mf:prefs` | `storage/prefs.ts` |
+| Histórico de partidas | IndexedDB, tabela `results` | `storage/db.ts` via `progressStore` |
+| Moedas e tentativa do diário | IndexedDB, tabela `kv` | `storage/db.ts` via `progressStore` |
+| Data/código do diário | Backend (ou cálculo local se offline) | `api/client.ts` |
+| Mapa, tempo, estado da partida | Memória (objeto `Game`) | `engine/game.ts` |
+
+Nada disso vai para um banco de dados externo na Fase A.

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.env
+.env.*
+
+# Java
+minefloor-backend/target/
+*.class
+.idea/
+*.iml
+.vscode/
