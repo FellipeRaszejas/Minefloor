@@ -4,18 +4,22 @@ import { useIsTouch } from '../hooks/useIsTouch';
 import { useGameStore } from '../store/gameStore';
 import { usePrefs } from '../store/prefsStore';
 import type { NumberStyle } from '../storage/prefs';
+import { MiniMap, type ViewBox } from './MiniMap';
 import { NumberGlyph } from './NumberGlyph';
-import { BOMB_ICONS, FLAG_ICONS } from './skins';
+import { effectiveIcons } from './skins';
 import { lossTimeline, waveDelay } from './timeline';
+import { clampCell, clampZoom, OVERSCAN_ROWS, VIRTUAL_THRESHOLD, visibleRange } from './viewport';
 
 type Kind = 'closed' | 'start' | 'open' | 'flag' | 'mine' | 'exploded' | 'wrong';
 
 const LONG_PRESS_MS = 420;
 const MOVE_TOLERANCE_PX = 10;
 const MAX_CELL_PX = 40;
-/** Precisam bater com .mf-board no index.css. */
+/** Precisam bater com .mf-board / .mf-row no index.css. */
 const GAP = 2;
 const BOARD_PADDING = 6;
+/** A partir deste tamanho, mostra a barra de zoom. */
+const ZOOM_BAR_CELLS = 400;
 
 interface Press {
   id: CellId;
@@ -33,7 +37,8 @@ function cellFromEvent(e: PointerEvent<HTMLElement>): CellId | null {
 
 /**
  * Tabuleiro jogável: células em DOM, animações em CSS, eventos delegados no contêiner.
- * memo: o cronômetro redesenha a tela a cada 0,2 s; o tabuleiro não deve acompanhar isso.
+ * Mapas grandes (Sprint 5): só as linhas visíveis são montadas (virtualização), há zoom
+ * (Ctrl + roda, botões, ou pinça no celular) e um minimapa.
  */
 export const GameBoard = memo(function GameBoard() {
   const { game, version, lastOpened, loss, dig, flag, inputMode } = useGameStore();
@@ -41,23 +46,67 @@ export const GameBoard = memo(function GameBoard() {
   const isTouch = useIsTouch();
   const wrapRef = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ dist: number; zoom: number } | null>(null);
   const hlRef = useRef<CellId[]>([]);
-  const [wrapWidth, setWrapWidth] = useState(0);
+  const [wrap, setWrap] = useState({ w: 0, h: 600 });
+  const [scroll, setScroll] = useState({ top: 0, left: 0 });
+  const [zoom, setZoom] = useState(1);
 
+  // Tamanho da área visível.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWrapWidth(entry.contentRect.width));
+    const ro = new ResizeObserver(([entry]) =>
+      setWrap({ w: entry.contentRect.width, h: entry.contentRect.height }),
+    );
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
+  // Rolagem: atualiza a janela virtual. Só rerenderiza se a posição mudou de fato.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const onScroll = () =>
+      setScroll((prev) =>
+        prev.top === el.scrollTop && prev.left === el.scrollLeft
+          ? prev
+          : { top: el.scrollTop, left: el.scrollLeft },
+      );
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Ctrl + roda do mouse dá zoom. Precisa de listener nativo para poder cancelar a rolagem.
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      setZoom((z) => clampZoom(z * (e.deltaY < 0 ? 1.1 : 0.9)));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
   const width = game?.config.width ?? 1;
+  const height = game?.config.height ?? 1;
+  const cellCount = game?.topology.cellCount ?? 0;
+  const virtual = cellCount > VIRTUAL_THRESHOLD;
   const minCell = isTouch ? 32 : 22;
-  const cellSize = Math.max(
+  const fit = Math.max(
     minCell,
-    Math.min(MAX_CELL_PX, Math.floor((wrapWidth - BOARD_PADDING * 2 - (width - 1) * GAP) / width) || minCell),
+    Math.min(MAX_CELL_PX, Math.floor((wrap.w - BOARD_PADDING * 2 - (width - 1) * GAP) / width) || minCell),
   );
+  const cellSize = clampCell(fit * zoom);
+  const rowStep = cellSize + GAP;
+  const [r0, r1] = virtual
+    ? visibleRange(Math.max(0, scroll.top - BOARD_PADDING), wrap.h, rowStep, height, OVERSCAN_ROWS)
+    : [0, height];
+  const boardW = width * cellSize + (width - 1) * GAP + BOARD_PADDING * 2;
+  const boardH = height * cellSize + (height - 1) * GAP + BOARD_PADDING * 2;
 
   // Visão de cada célula, recalculada só quando o jogo muda.
   const cells = useMemo(() => {
@@ -85,6 +134,8 @@ export const GameBoard = memo(function GameBoard() {
 
   if (!game) return null;
 
+  const icons = effectiveIcons(prefs.theme, prefs.flagSkin, prefs.bombSkin);
+
   const cancelPress = () => {
     if (press.current?.timer) clearTimeout(press.current.timer);
     press.current = null;
@@ -110,6 +161,14 @@ export const GameBoard = memo(function GameBoard() {
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size >= 2) {
+      // Dois dedos: é pinça de zoom, não toque. Cancela qualquer toque em andamento.
+      cancelPress();
+      const [a, b] = [...pointers.current.values()];
+      pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y) || 1, zoom };
+      return;
+    }
     clearHl();
     const id = cellFromEvent(e);
     if (id === null) return;
@@ -127,15 +186,32 @@ export const GameBoard = memo(function GameBoard() {
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch.current && pointers.current.size >= 2) {
+      const [a, b] = [...pointers.current.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      setZoom(clampZoom(pinch.current.zoom * (dist / pinch.current.dist)));
+      return;
+    }
     const p = press.current;
     if (p && p.pointerType !== 'mouse' && Math.hypot(e.clientX - p.x, e.clientY - p.y) > MOVE_TOLERANCE_PX) {
       cancelPress(); // o dedo está rolando o tabuleiro
     }
   };
 
+  const endPointer = (e: PointerEvent<HTMLDivElement>) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
+  };
+
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const wasPinching = pinch.current !== null || pointers.current.size > 1;
+    endPointer(e);
     const p = press.current;
-    if (!p) return;
+    if (!p || wasPinching) {
+      press.current = null;
+      return;
+    }
     if (p.timer) clearTimeout(p.timer);
     press.current = null;
     if (p.consumed) return;
@@ -154,46 +230,99 @@ export const GameBoard = memo(function GameBoard() {
   };
 
   const shake = loss?.exploded != null;
+  const view: ViewBox = {
+    boardW,
+    boardH,
+    left: scroll.left,
+    top: scroll.top,
+    viewW: wrap.w,
+    viewH: wrap.h,
+  };
+  const jump = (fx: number, fy: number) => {
+    wrapRef.current?.scrollTo({
+      left: Math.max(0, fx * boardW - wrap.w / 2),
+      top: Math.max(0, fy * boardH - wrap.h / 2),
+      behavior: 'smooth',
+    });
+  };
+
+  // Linhas montadas: [r0, r1). Espaçadores ocupam a altura das linhas que não estão montadas.
+  const rowElems: ReactNode[] = [];
+  for (let r = r0; r < r1; r++) {
+    const row: ReactNode[] = [];
+    for (let c = 0; c < width; c++) {
+      const id = r * width + c;
+      const cell = cells[id];
+      row.push(
+        <Cell
+          key={id}
+          id={id}
+          kind={cell.kind}
+          n={cell.n}
+          delay={cell.delay}
+          size={cellSize}
+          numberStyle={prefs.numberStyle}
+          flagIcon={icons.flag}
+          bombIcon={icons.bomb}
+        />,
+      );
+    }
+    rowElems.push(
+      <div key={r} className="mf-row" style={{ gridTemplateColumns: `repeat(${width}, ${cellSize}px)` }}>
+        {row}
+      </div>,
+    );
+  }
 
   return (
-    <div ref={wrapRef} className="w-full overflow-auto overscroll-contain">
-      <div
-        role="grid"
-        aria-label="Minefloor"
-        data-testid="board"
-        data-status={game.status}
-        data-tool={inputMode}
-        className={`mf-board mx-auto ${shake ? 'mf-shake' : ''}`}
-        style={{
-          gridTemplateColumns: `repeat(${width}, ${cellSize}px)`,
-          fontSize: Math.round(cellSize * 0.58),
-        }}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerOver={onPointerOver}
-        onPointerUp={onPointerUp}
-        onPointerCancel={cancelPress}
-        onPointerLeave={(e) => {
-          if (e.pointerType === 'mouse') {
-            cancelPress();
-            clearHl();
-          }
-        }}
-        onContextMenu={(e) => e.preventDefault()}
-      >
-        {cells.map((c, id) => (
-          <Cell
-            key={id}
-            id={id}
-            kind={c.kind}
-            n={c.n}
-            delay={c.delay}
-            size={cellSize}
-            numberStyle={prefs.numberStyle}
-            flagSkin={prefs.flagSkin}
-            bombSkin={prefs.bombSkin}
-          />
-        ))}
+    <div className="w-full">
+      {cellCount >= ZOOM_BAR_CELLS && (
+        <div className="mb-2 flex items-center justify-end gap-2 text-sm" data-testid="zoombar">
+          <button type="button" className="rounded-md bg-surface px-3 py-1 shadow-sm" onClick={() => setZoom((z) => clampZoom(z * 0.8))} aria-label="−">
+            −
+          </button>
+          <span className="w-14 text-center tabular-nums text-muted">{Math.round(zoom * 100)}%</span>
+          <button type="button" className="rounded-md bg-surface px-3 py-1 shadow-sm" onClick={() => setZoom((z) => clampZoom(z * 1.25))} aria-label="+">
+            +
+          </button>
+          <button type="button" className="rounded-md bg-surface px-3 py-1 shadow-sm" onClick={() => setZoom(1)}>
+            100%
+          </button>
+        </div>
+      )}
+      <div className="relative">
+        <div ref={wrapRef} className="w-full overflow-auto overscroll-contain" data-testid="scroller" style={{ maxHeight: '75dvh' }}>
+          <div
+            role="grid"
+            aria-label="Minefloor"
+            data-testid="board"
+            data-status={game.status}
+            data-tool={inputMode}
+            data-rows-mounted={r1 - r0}
+            className={`mf-board mx-auto ${shake ? 'mf-shake' : ''}`}
+            style={{ fontSize: Math.round(cellSize * 0.58) }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerOver={onPointerOver}
+            onPointerUp={onPointerUp}
+            onPointerCancel={(e) => {
+              endPointer(e);
+              cancelPress();
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse') {
+                cancelPress();
+                clearHl();
+              }
+            }}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            {r0 > 0 && <div style={{ height: r0 * rowStep }} aria-hidden="true" />}
+            {rowElems}
+            {r1 < height && <div style={{ height: (height - r1) * rowStep }} aria-hidden="true" />}
+          </div>
+        </div>
+        {virtual && <MiniMap game={game} version={version} view={view} onJump={jump} />}
       </div>
     </div>
   );
@@ -206,11 +335,11 @@ interface CellProps {
   delay?: number;
   size: number;
   numberStyle: NumberStyle;
-  flagSkin: keyof typeof FLAG_ICONS;
-  bombSkin: keyof typeof BOMB_ICONS;
+  flagIcon: string;
+  bombIcon: string;
 }
 
-const Cell = memo(function Cell({ id, kind, n, delay, size, numberStyle, flagSkin, bombSkin }: CellProps) {
+const Cell = memo(function Cell({ id, kind, n, delay, size, numberStyle, flagIcon, bombIcon }: CellProps) {
   const style: CSSProperties & { '--d'?: string } = { width: size, height: size };
   if (delay !== undefined) style['--d'] = `${delay}ms`;
 
@@ -221,8 +350,8 @@ const Cell = memo(function Cell({ id, kind, n, delay, size, numberStyle, flagSki
       style.color = `var(--mf-n${Math.min(n, 8)})`;
       content = <NumberGlyph n={n} style={numberStyle} />;
     }
-  } else if (kind === 'flag' || kind === 'wrong') content = FLAG_ICONS[flagSkin];
-  else if (kind === 'mine') content = BOMB_ICONS[bombSkin];
+  } else if (kind === 'flag' || kind === 'wrong') content = flagIcon;
+  else if (kind === 'mine') content = bombIcon;
   else if (kind === 'exploded') content = '💥';
 
   const pat = kind === 'open' && numberStyle === 'pattern' ? n % 4 : undefined;

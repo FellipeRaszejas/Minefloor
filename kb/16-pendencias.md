@@ -17,5 +17,8 @@ Pontos abertos. Nenhum bloqueia a Sprint 0.
 | P11 | "Imagem de referência" do tema Clássico | não recebida; usar visual tradicional cinza/azul | Sprint 3 |
 | P12 | Hospedagem (onde rodar front e API) | — | antes do primeiro deploy |
 
-| P13 | Quais skins, temas e efeitos são pagos (D25) | Hoje tudo liberado | Sprint 6 |
+| ~~P13~~ | ~~Quais skins, temas e efeitos são pagos~~ | **Resolvida** na Sprint 6 (D29) | — |
 | P14 | Desempenho do desfoque de vidro e do som em celular real | Não testado | antes da Sprint 6 |
+
+| P5 | Preços da loja | Proposta: temas 300, paleta 200, bandeiras 80, bombas 120 | playtest |
+| P15 | Calibrar a conversão de pontos em moedas e a sequência do diário | Proposta atual (D18, D17) | playtest |

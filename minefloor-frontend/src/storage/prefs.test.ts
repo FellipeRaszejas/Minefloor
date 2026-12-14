@@ -4,7 +4,7 @@ import { DEFAULT_KEYS, migratePrefs } from './prefs';
 describe('migração de preferências', () => {
   it('dado da versão 2 ganha os campos novos com valores padrão', () => {
     const p = migratePrefs({ schemaVersion: 2, language: 'en', invertButtons: true, lastConfig: null });
-    expect(p.schemaVersion).toBe(3);
+    expect(p.schemaVersion).toBe(4);
     expect(p.language).toBe('en');
     expect(p.invertButtons).toBe(true);
     expect(p.theme).toBe('classic');

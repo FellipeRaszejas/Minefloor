@@ -246,3 +246,45 @@ O destaque de vizinhos troca `classList` diretamente. O React não participa, po
 ### 🔴 Estado derivado em duas camadas
 O mapa de cores (dígito, dominó, padrão) é decidido pela preferência, e o componente só desenha. A mesma célula aceita três "vistas" sem mudar a regra por trás. É a separação entre dado e apresentação, levada ao nível de cada célula.
 - Onde: `render/NumberGlyph.tsx`, `render/domino.ts`.
+
+---
+
+## Conceitos das Sprints 5 e 6
+
+### 🔴 Virtualização (windowing)
+Montar só o que está visível. Em vez de 10 mil elementos, a página tem cerca de 30 linhas, mais espaçadores que mantêm a altura certa da rolagem.
+- Onde: `render/viewport.ts` (`visibleRange`) e `render/GameBoard.tsx`.
+
+### 🔴 Janela de visualização como função pura
+`visibleRange` recebe números (posição, altura, tamanho da linha) e devolve dois números. Sem DOM, sem React: é testável com quatro casos (início, meio, fim e mapa pequeno).
+
+### 🟡 Evento de rolagem e estado com verificação
+O listener de `scroll` atualiza o estado, mas só se a posição mudou de fato. Isso evita rerenderizar a cada evento que não muda nada.
+
+### 🔴 Multitoque (pinça)
+O navegador entrega um evento por dedo, identificado por `pointerId`. O código guarda os pontos ativos num `Map`; com dois, calcula a distância entre eles e a razão entre a distância atual e a inicial dá o zoom.
+- Onde: `render/GameBoard.tsx` (`pointers`, `pinch`).
+
+### 🔴 Listener nativo com `passive: false`
+Para cancelar a rolagem da página com Ctrl + roda, é preciso um listener nativo (não o do React), marcado como não passivo. O React registra a roda como passiva por padrão, o que impediria o cancelamento.
+
+### 🟡 Catálogo como dado
+Os itens da loja são uma lista de objetos (`SHOP_ITEMS`), não código espalhado. Adicionar um item é adicionar uma linha. Quem decide o que é grátis é um conjunto (`FREE_IDS`).
+
+### 🟡 Separar "possuir" de "usar"
+Comprar (dono) e equipar (escolha ativa) são estados diferentes. O código guarda cada um onde faz sentido.
+
+### 🔴 Regras como funções puras e avaliação em lote
+`ACHIEVEMENTS` é uma lista de regras. `newlyUnlocked` avalia todas contra a mesma partida e o mesmo histórico, sem efeito colateral. Quem grava o resultado é outra função.
+
+### 🟡 Sequência de datas (dias consecutivos)
+`dailyWinStreak` ordena as datas únicas e conta diferenças de exatamente um dia (86.400.000 ms). Datas em UTC, como no Desafio Diário, para não haver erro de fuso.
+
+### 🔴 Agregação de dados (redução)
+`computeStats` percorre o histórico uma vez e acumula totais, médias e contagens por dia. Uma passagem só, mesmo com milhares de partidas.
+
+### 🔴 Gráficos em SVG
+Um gráfico de linha é um caminho (`<path>`) com pontos, calculado a partir de coordenadas. O navegador desenha; o código só faz a conta de escala (`x(i)`, `y(v)`).
+
+### 🟡 Validação de cor com expressão regular
+`/^#[0-9a-fA-F]{6}$/` aceita só cores no formato certo. Uma cor inválida no armazenamento é descartada na migração, e nunca chega ao CSS.

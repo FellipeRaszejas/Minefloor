@@ -268,7 +268,7 @@ Rodar: `npm run test:frontend` na raiz. Todos são **testes de unidade** do moto
 ## 13. Limitações conhecidas (honestas)
 
 - Os dados locais (moedas, recordes) podem ser editados pelo próprio jogador nas ferramentas do navegador. Aceito enquanto tudo é local; na Fase B o servidor passa a validar.
-- O tabuleiro não tem virtualização ainda (Sprint 5): em 100x100 há 10 mil elementos na página. Funciona no computador (medido: ~16 ms por clique), e por isso o celular é limitado a 2.500 células.
+- Mapas acima de 2.500 células usam virtualização (só as linhas visíveis são montadas). Os números de tamanho ainda são medidos na prática (ver Seguranca-e-desempenho).
 - Ainda não há tela de pausa explícita: o relógio só pausa quando a aba fica oculta ou você volta ao menu.
 
 ---
@@ -378,3 +378,87 @@ Esta é a parte mais importante para **não perder dados** de quem já usou o jo
 - ignora ações desconhecidas.
 
 A versão do formato (`schemaVersion`) subiu de 2 para 3. Quem tinha só as preferências da Sprint 2 continua com idioma, botões invertidos e última configuração, e ganha os valores novos automaticamente. Teste em `prefs.test.ts`.
+
+---
+
+# Atualização: Sprints 5 e 6 (mapas grandes, loja, conquistas e estatísticas)
+
+## 24. Mapas grandes: virtualização (`render/viewport.ts`, `GameBoard.tsx`)
+
+**O problema:** um mapa 100x100 tem 10 mil células. Montar todas no DOM deixa a página lenta, mesmo que só 30 linhas caibam na tela.
+
+**A solução:** só montar as linhas visíveis (técnica chamada **virtualização** ou *windowing*).
+1. O tabuleiro é uma coluna de **linhas** (`.mf-row`), não mais um grid gigante.
+2. A função `visibleRange(scrollTop, altura, altura de cada linha, total de linhas, folga)` calcula a primeira e a última linha a montar. A folga (`OVERSCAN_ROWS = 4`) evita ver espaço vazio ao rolar rápido.
+3. No lugar das linhas que não estão montadas, entram **espaçadores** com a altura exata. Assim a barra de rolagem continua do tamanho do mapa inteiro.
+4. Um listener de `scroll` atualiza a posição; o React só rerenderiza quando a posição muda de fato.
+
+Acima de **2.500 células** (`VIRTUAL_THRESHOLD`) a virtualização liga. Mapas menores montam tudo, como antes.
+
+## 25. Zoom e pinça
+
+- **Ctrl + roda do mouse:** zoom. A roda sem Ctrl continua rolando a página (decisão D27).
+- **Botões − / + / 100%:** aparecem em mapas com 400 células ou mais.
+- **Pinça no celular:** o tabuleiro rastreia os ponteiros (`pointers`). Com dois dedos, a distância entre eles controla o zoom; nenhum toque é registrado durante a pinça.
+- O zoom fica entre 50% e 300%, e o lado da célula entre 8 e 96 px (`clampZoom` e `clampCell`).
+
+Para a pinça funcionar, o tabuleiro usa `touch-action: pan-x pan-y`. Isso permite rolar com o dedo, mas impede o navegador de dar zoom na página inteira quando o dedo está sobre o tabuleiro.
+
+## 26. Minimapa (`render/MiniMap.tsx`)
+
+Um `<canvas>` pequeno desenha o mapa inteiro, com um pixel por célula (cinza fechada, clara aberta, vermelha bandeira, escura bomba se perdeu). Um retângulo azul mostra a área visível. Um clique no minimapa leva a rolagem até aquele ponto.
+
+O canvas é redesenhado quando a versão do jogo muda (`version`), não a cada quadro.
+
+## 27. Loja (`shop/catalog.ts`, `features/hub/Shop.tsx`)
+
+**Moeda do jogo, sem dinheiro real.** A loja é só uma tabela de itens:
+
+```ts
+{ id: 'theme:nature', kind: 'theme', value: 'nature', price: 300 }
+```
+
+- `FREE_IDS` lista o que é gratuito. Todo o resto precisa ser comprado.
+- `isOwned(donos, id)` responde "é meu?": gratuito, ou está na lista de comprados.
+- `buy(id)` em `progressStore`: confere saldo e dono, desconta as moedas e grava **as duas coisas** no IndexedDB (`owned` e `coins`).
+
+**Comprado × equipado:** comprar guarda o item como do jogador. Equipar grava a escolha nas preferências (`theme`, `flagSkin`, `bombSkin`). São duas coisas separadas de propósito: você pode ter e não usar.
+
+**Temas da loja** (`render/skins.ts`): Natureza troca bandeira e bomba por flor e colmeia; Espaço por satélite e asteroide. Cada tema tem o seu bloco de variáveis CSS, e o Terminal Hacker usa fonte monoespaçada.
+
+**Paleta personalizada:** o jogador escolhe 11 cores (fundo, células, números 1 a 8). `prefsStore.apply` grava cada cor como variável CSS no `<html>`, só quando o tema "Personalizado" está ativo. Antes de usar, a cor passa por validação: só `#rrggbb` é aceito (`migratePrefs`).
+
+## 28. Conquistas (`progress/achievements.ts`)
+
+Cada conquista é uma regra pura sobre a partida que acabou e o histórico:
+
+| Conquista | Regra |
+|---|---|
+| Sem bandeiras | vencer com zero bandeiras colocadas |
+| Relâmpago | vencer em menos de 10 s |
+| Azar total | explodir na segunda ação |
+| Mestre do chording | 10 ou mais chordings numa partida |
+| Desarmador de Extremo | vencer no nível Extremo |
+| Diário em dia | 7 dias seguidos vencendo o Desafio Diário |
+| Veterano | 50 vitórias no total |
+
+`newlyUnlocked` devolve só as que ainda não estavam desbloqueadas. Ao terminar uma partida, `progressStore.recordFinished` avalia as regras com o histórico completo e mostra os novos selos no resultado.
+
+Para isso, o motor conta `flagsPlaced` (bandeiras colocadas, sem contar as retiradas) e `chordsUsed`. Os dois campos são salvos junto com a partida, e saves antigos recebem zero.
+
+## 29. Estatísticas (`progress/stats.ts`, `features/hub/Stats.tsx`, `Charts.tsx`)
+
+`computeStats(resultados)` é uma função pura que resume o histórico:
+- partidas, vitórias e taxa de vitória;
+- ações e **cliques por segundo** (CPS). Atenção: o jogo conta as *ações que mudam o tabuleiro*, não cada clique do mouse. Por isso o CPS é uma aproximação, e a tela diz isso;
+- vitórias por dificuldade;
+- tempo médio das vitórias por dia (últimos 14 dias com vitória);
+- partidas por dia, para o mapa de calor (últimas 12 semanas).
+
+Os gráficos são SVG e CSS puros, sem biblioteca (decisão D28). Os dias são contados em UTC, igual ao Desafio Diário, para o mesmo dia valer no mundo todo.
+
+## 30. Preferências v4 (`storage/prefs.ts`)
+
+Quatro mudanças desde a v3: novos temas (`nature`, `space`, `hacker`, `custom`), a paleta personalizada (`customPalette`), a validação das cores e o `schemaVersion` 4. Quem tinha a v3 continua com tudo que já escolheu.
+
+Preferências **equipadas** ficam no `localStorage`, e itens **comprados** e moedas ficam no IndexedDB. Separar os dois permite migrar cada um do seu jeito na Fase B.

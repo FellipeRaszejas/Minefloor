@@ -60,6 +60,8 @@ export interface SavedGame {
   /** Opcionais para continuar lendo saves da Sprint 1. */
   meta?: GameMeta;
   actions?: number;
+  flagsPlaced?: number;
+  chordsUsed?: number;
   config: GameConfig;
   seed: string;
   startCell: CellId | null;
@@ -82,6 +84,9 @@ export class Game {
   flagCount = 0;
   /** Ações que mudaram o tabuleiro (abrir, bandeira, chording) — base para cliques/s. */
   actions = 0;
+  /** Bandeiras colocadas (não conta as retiradas) e chordings que abriram células. Usados nas conquistas. */
+  flagsPlaced = 0;
+  chordsUsed = 0;
   private generated: boolean;
   private elapsedMs = 0;
   private runningSince: number | null = null;
@@ -221,6 +226,7 @@ export class Game {
       state[cell] = STATE_FLAGGED;
       flags[cell] = 1;
       this.flagCount++;
+      this.flagsPlaced++;
     }
     this.start(now);
     this.actions++;
@@ -244,6 +250,7 @@ export class Game {
     const mine = targets.find((nb) => mines[nb] > 0);
     if (mine !== undefined) return this.lose(mine, now);
 
+    this.chordsUsed++;
     const opened = this.flood(targets);
     this.checkWin(now);
     return { opened, exploded: null, changed: true };
@@ -326,6 +333,8 @@ export class Game {
       v: 1,
       meta: this.meta,
       actions: this.actions,
+      flagsPlaced: this.flagsPlaced,
+      chordsUsed: this.chordsUsed,
       config: this.config,
       seed: this.seed,
       startCell: this.startCell,
@@ -342,6 +351,8 @@ export class Game {
   static deserialize(data: SavedGame): Game {
     const game = new Game(data.config, data.seed, data.startCell, data.generated ? data.mines : null, data.meta ?? FREE);
     game.actions = data.actions ?? 0;
+    game.flagsPlaced = data.flagsPlaced ?? 0;
+    game.chordsUsed = data.chordsUsed ?? 0;
     if (data.state.length !== game.topology.cellCount) throw new Error('Partida salva corrompida');
     const { state, flags } = game.board;
     for (let i = 0; i < state.length; i++) {

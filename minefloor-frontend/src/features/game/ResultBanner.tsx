@@ -86,6 +86,11 @@ export function ResultBanner() {
           {summary.flags.bestScore && <Badge testId="best-score">🏆 {t('result.newBestScore')}</Badge>}
           {summary.flags.bestTime && <Badge>⏱ {t('result.newBestTime')}</Badge>}
           {summary.flags.rank && !summary.flags.bestScore && <Badge>{t('result.rank', { rank: summary.flags.rank })}</Badge>}
+          {summary.newAchievements.map((id) => (
+            <Badge key={id} testId={`ach-earned-${id}`}>
+              🏅 {t(`ach.${id}.name`)}
+            </Badge>
+          ))}
           {summary.practice && <Badge testId="practice">🎯 {t('result.practice')}</Badge>}
         </div>
       )}

@@ -78,3 +78,9 @@ As sprints não têm a mesma carga (ex.: Sprint 7 e Sprint 11 são as maiores). 
 - **Sprint 4 ✅:** sons procedurais com combo musical, música de fundo, volumes separados, mudo, vibração (Android), atalhos remapeáveis com detecção de conflito.
 - **Backend:** sem mudança nas duas sprints (regra da fase A).
 - **Pendente:** testar som e vidro em celular real (ver Seguranca-e-desempenho).
+
+## Registro das Sprints 5 e 6 (2026-12-14)
+- **Sprint 5 ✅:** virtualização acima de 2.500 células (só as linhas visíveis), zoom (Ctrl + roda, botões e pinça no celular), minimapa com a área visível e clique para pular.
+- **Sprint 6 ✅:** loja com moedas (temas Natureza, Espaço e Terminal hacker; paleta personalizada; bandeiras e bombas), comprado × equipado, 7 conquistas com selos no resultado, painel de estatísticas com gráficos SVG e mapa de calor.
+- **Backend:** sem mudança (regra da fase A). Loja, conquistas e estatísticas são locais até a Fase B.
+- **Pendente:** testar em celular real (pinça, rolagem, minimapa); calibrar preços (P5).

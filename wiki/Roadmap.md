@@ -11,8 +11,8 @@ O projeto avança por **sprints**. Cada uma entrega frontend e backend juntos, j
 | 2 | **Progressão local:** pontuação, recordes, moedas, Desafio Diário, jogar por código, compartilhar em emojis, exportar PNG | ✅ concluída |
 | 3 | **Visual:** temas (Clássico, Neon, Glass, Pastel, Flat, Alto Contraste), skins, daltonismo, animações, confete, partículas, tremor, parallax, cursor, Zen UI, destaque de vizinhos | ✅ concluída |
 | 4 | **Áudio e sensações:** sons procedurais, música, volumes separados, vibração, atalhos personalizáveis | ✅ concluída |
-| 5 | **Mapas gigantes (desktop):** zoom, minimapa, virtualização, 100x100 fluido | planejada |
-| 6 | **Economia e meta:** loja (temas, skins, efeitos), conquistas, dashboard de estatísticas | planejada |
+| 5 | **Mapas gigantes (desktop):** zoom, minimapa, virtualização, 100x100 fluido | ✅ concluída |
+| 6 | **Economia e meta:** loja (temas, skins, efeitos), conquistas, dashboard de estatísticas | ✅ concluída |
 | 7 | **Modos de regra:** Hardcore, Zen, Cego, Fog of War, Lanterna, Terremoto, Mina Móvel, Bombas Múltiplas, Desarmamento, Reverso, Pacifista | planejada |
 | 8 | **Lógica avançada:** sem adivinhação, Campanha, editor de mapas por link, replay local, modo Fantasma | planejada |
 | 9 | **Geometrias:** hexagonal, triangular, sobrevivência infinita | planejada |

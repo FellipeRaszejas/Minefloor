@@ -158,7 +158,11 @@
     "glass": "Glassmorphism",
     "pastel": "Pastel",
     "flat": "Plano",
-    "contrast": "Alto contraste"
+    "contrast": "Alto contraste",
+    "nature": "Naturaleza",
+    "space": "Espacio",
+    "hacker": "Terminal hacker",
+    "custom": "Personalizado"
   },
   "schemes": {
     "default": "Del tema",
@@ -195,5 +199,87 @@
     "zen": "Modo Zen",
     "mute": "Silenciar",
     "menu": "Volver al menú"
+  },
+  "hub": {
+    "title": "Tienda y progreso",
+    "back": "Menú",
+    "open": "Tienda, logros y estadísticas",
+    "openHint": "Gasta tus monedas y mira cómo vas",
+    "shop": "Tienda",
+    "achievements": "Logros",
+    "stats": "Estadísticas"
+  },
+  "shop": {
+    "themes": "Temas",
+    "flags": "Banderas",
+    "bombs": "Bombas",
+    "palette": "Paleta personalizada",
+    "paletteHint": "Elige tus colores. Se usan en el tema Personalizado.",
+    "paletteSave": "Guardar y usar",
+    "paletteApplied": "Aplicada al tema Personalizado.",
+    "unlockPalette": "Desbloquear por {{price}}",
+    "bought": "Comprado: {{name}}. Ya está equipado.",
+    "notEnough": "Monedas insuficientes.",
+    "equipped": "Equipado",
+    "equip": "Equipar"
+  },
+  "palette": {
+    "bg": "Fondo",
+    "closed": "Cerrada",
+    "open": "Abierta",
+    "n1": "Nº 1",
+    "n2": "Nº 2",
+    "n3": "Nº 3",
+    "n4": "Nº 4",
+    "n5": "Nº 5",
+    "n6": "Nº 6",
+    "n7": "Nº 7",
+    "n8": "Nº 8"
+  },
+  "ach": {
+    "title": "Logros",
+    "no-flags": {
+      "name": "Sin banderas",
+      "desc": "Ganar sin poner ninguna bandera."
+    },
+    "fast-10": {
+      "name": "Relámpago",
+      "desc": "Ganar en menos de 10 segundos."
+    },
+    "second-click-boom": {
+      "name": "Mala suerte",
+      "desc": "Explotar en el segundo clic."
+    },
+    "chord-10": {
+      "name": "Maestro del chording",
+      "desc": "Abrir 10 o más celdas con chording en una partida."
+    },
+    "hard-win": {
+      "name": "Desactivador Extremo",
+      "desc": "Ganar en nivel Extremo."
+    },
+    "daily-7": {
+      "name": "Diario al día",
+      "desc": "Ganar el Desafío Diario 7 días seguidos."
+    },
+    "win-50": {
+      "name": "Veterano",
+      "desc": "Ganar 50 partidas."
+    }
+  },
+  "stats": {
+    "loading": "Cargando…",
+    "empty": "Juega algunas partidas para ver tus estadísticas.",
+    "games": "Partidas",
+    "wins": "Victorias",
+    "winRate": "Tasa de victoria",
+    "actions": "Acciones",
+    "cps": "Clics/s",
+    "cpsHint": "Aproximado: cuenta las acciones que cambian el tablero.",
+    "winTime": "Tiempo medio de victoria (días recientes)",
+    "noWins": "Aún no hay victorias.",
+    "byDifficulty": "Victorias por dificultad",
+    "heatmap": "Partidas por día (últimas 12 semanas)",
+    "heatmapHint": "Cuanto más oscuro, más partidas ese día."
   }
 }

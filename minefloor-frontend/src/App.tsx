@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { audio } from './audio/audio';
 import { GameScreen } from './features/game/GameScreen';
+import { Hub } from './features/hub/Hub';
 import { Home } from './features/home/Home';
 import { useGameStore } from './store/gameStore';
 import { usePrefs } from './store/prefsStore';
@@ -38,5 +39,7 @@ export function App() {
     return () => window.removeEventListener('pointermove', move);
   }, [parallax]);
 
-  return screen === 'game' ? <GameScreen /> : <Home />;
+  if (screen === 'game') return <GameScreen />;
+  if (screen === 'hub') return <Hub />;
+  return <Home />;
 }

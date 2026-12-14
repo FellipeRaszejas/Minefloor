@@ -122,3 +122,15 @@ O "dia" é a data UTC, para ser o mesmo mapa no mundo todo no mesmo momento.
 ## D26 — Atalhos e preferências em um só lugar (Sprint 4) ✅ (2026-12-14)
 - **Decisão:** preferências de aparência, som, controles e atalhos ficam numa só tela e num só store (`prefsStore`). Controles que estavam no "Novo jogo" foram movidos para lá.
 - **Motivo:** evitar duas fontes de verdade para o mesmo dado.
+
+## D27 — Zoom com Ctrl + roda, e não só com a roda (Sprint 5) ✅ (2026-12-14)
+- **Decisão:** a roda sozinha continua rolando a página; o zoom pela roda exige Ctrl (padrão de mapas), além dos botões e da pinça.
+- **Motivo:** no requisito, a roda faz zoom. Como o mapa precisa rolar com a roda, usar a roda sozinha para zoom impediria a rolagem. Esta é uma pequena mudança em relação ao planejado.
+
+## D28 — Gráficos em SVG próprio, sem Recharts (Sprint 6) ✅ (2026-12-14)
+- **Decisão:** os gráficos do painel são SVG e CSS feitos no projeto, e não com a biblioteca Recharts prevista na stack.
+- **Motivo:** são só três gráficos simples. A biblioteca acrescentaria muito código para pouco ganho. Se os gráficos crescerem, a decisão pode ser revista.
+
+## D29 — Efeitos continuam gratuitos; a cobrança fica em temas, paleta e skins (Sprint 6) ✅ (2026-12-14)
+- **Decisão:** partículas, confete, parallax e a onda continuam gratuitos (já estavam desde a Sprint 3). A loja vende temas (Natureza, Espaço, Terminal hacker), a paleta personalizada, bandeiras e bombas extras.
+- **Motivo:** o kb/07 listava os efeitos como compráveis, mas eles já tinham sido entregues e validados como gratuitos. Trocar isso agora seria uma regressão sem ganho. Muda a decisão D25 e fecha a pendência P6.

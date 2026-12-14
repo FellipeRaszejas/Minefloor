@@ -1,6 +1,6 @@
 /**
  * Preferências locais versionadas (kb/12-persistencia-local.md).
- * schemaVersion 3: temas, skins, sons, vibração, parallax e atalhos.
+ * schemaVersion 4: temas da loja (Natureza, Espaço, Hacker) e paleta personalizada.
  * Qualquer dado salvo passa por `migratePrefs`, que aceita versões antigas e corrige valores inválidos.
  */
 import type { GameConfig } from '../engine';
@@ -8,7 +8,19 @@ import type { GameConfig } from '../engine';
 export const LANGUAGES = ['pt-BR', 'en', 'es'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-export const THEMES = ['classic', 'neon', 'glass', 'pastel', 'flat', 'contrast'] as const;
+/** Temas gratuitos: classic…contrast. Natureza, Espaço, Hacker e Personalizado são da loja. */
+export const THEMES = [
+  'classic',
+  'neon',
+  'glass',
+  'pastel',
+  'flat',
+  'contrast',
+  'nature',
+  'space',
+  'hacker',
+  'custom',
+] as const;
 export type ThemeId = (typeof THEMES)[number];
 
 export const NUMBER_SCHEMES = ['default', 'vivid', 'ocean', 'mono'] as const;
@@ -28,10 +40,15 @@ export const KEY_ACTIONS = ['restart', 'flagTool', 'zen', 'mute', 'menu'] as con
 export type KeyAction = (typeof KEY_ACTIONS)[number];
 export type KeyMap = Record<KeyAction, string>;
 
+/** Cores que o jogador pode escolher no tema Personalizado (Sprint 6). */
+export const PALETTE_KEYS = ['bg', 'closed', 'open', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8'] as const;
+export type PaletteKey = (typeof PALETTE_KEYS)[number];
+export type CustomPalette = Partial<Record<PaletteKey, string>>;
+
 export const DEFAULT_KEYS: KeyMap = { restart: 'r', flagTool: 'f', zen: 'z', mute: 'm', menu: 'escape' };
 
 export interface Prefs {
-  schemaVersion: 3;
+  schemaVersion: 4;
   language: Language | null;
   invertButtons: boolean;
   leftHanded: boolean;
@@ -47,6 +64,7 @@ export interface Prefs {
   haptics: boolean;
   parallax: boolean;
   keys: KeyMap;
+  customPalette: CustomPalette;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -73,6 +91,17 @@ function isConfig(v: unknown): v is GameConfig {
   );
 }
 
+/** Só aceita cores no formato #rrggbb e só para as chaves conhecidas. */
+function palette(v: unknown): CustomPalette {
+  const out: CustomPalette = {};
+  if (!isObj(v)) return out;
+  for (const key of PALETTE_KEYS) {
+    const c = v[key];
+    if (typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)) out[key] = c.toLowerCase();
+  }
+  return out;
+}
+
 /**
  * Converte qualquer dado salvo (de qualquer versão) para o formato atual.
  * Função pura: não lê nem grava nada, por isso é testada em src/storage/prefs.test.ts.
@@ -86,7 +115,7 @@ export function migratePrefs(raw: unknown): Prefs {
     if (typeof v === 'string' && v.length > 0) keys[action] = v.toLowerCase();
   }
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     language:
       typeof r.language === 'string' && (LANGUAGES as readonly string[]).includes(r.language)
         ? (r.language as Language)
@@ -105,6 +134,7 @@ export function migratePrefs(raw: unknown): Prefs {
     haptics: flag(r.haptics, true),
     parallax: flag(r.parallax, true),
     keys,
+    customPalette: palette(r.customPalette),
   };
 }
 

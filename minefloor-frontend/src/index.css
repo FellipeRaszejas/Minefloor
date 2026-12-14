@@ -143,6 +143,105 @@
   --mf-glow: #ffff00;
 }
 
+/* Temas da loja (Sprint 6, kb/07). */
+[data-theme='nature'] {
+  --mf-bg: #ecfccb;
+  --mf-surface: #f7fee7;
+  --mf-text: #14532d;
+  --mf-muted: #4d7c0f;
+  --mf-accent: #65a30d;
+  --mf-cell-closed: #bbf7d0;
+  --mf-cell-closed-edge: #86efac;
+  --mf-cell-open: #f0fdf4;
+  --mf-start: #fde68a;
+  --mf-ok: #16a34a;
+  --mf-warn: #d97706;
+  --mf-n1: #15803d;
+  --mf-n2: #a16207;
+  --mf-n3: #b91c1c;
+  --mf-n4: #1d4ed8;
+  --mf-n5: #7c2d12;
+  --mf-n6: #0f766e;
+  --mf-n7: #3f3f46;
+  --mf-n8: #65a30d;
+  --mf-glow: #bbf7d0;
+}
+
+[data-theme='space'] {
+  --mf-bg: #020617;
+  --mf-surface: #0f172a;
+  --mf-text: #e2e8f0;
+  --mf-muted: #94a3b8;
+  --mf-accent: #818cf8;
+  --mf-cell-closed: #1e1b4b;
+  --mf-cell-closed-edge: #0c0a24;
+  --mf-cell-open: #172554;
+  --mf-start: #fde047;
+  --mf-ok: #34d399;
+  --mf-warn: #fb923c;
+  --mf-n1: #60a5fa;
+  --mf-n2: #34d399;
+  --mf-n3: #f87171;
+  --mf-n4: #c084fc;
+  --mf-n5: #fbbf24;
+  --mf-n6: #22d3ee;
+  --mf-n7: #f1f5f9;
+  --mf-n8: #94a3b8;
+  --mf-glow: #818cf8;
+}
+
+[data-theme='hacker'] {
+  --mf-bg: #000000;
+  --mf-surface: #021a0a;
+  --mf-text: #4ade80;
+  --mf-muted: #15803d;
+  --mf-accent: #22c55e;
+  --mf-cell-closed: #052e16;
+  --mf-cell-closed-edge: #166534;
+  --mf-cell-open: #021a0a;
+  --mf-start: #facc15;
+  --mf-ok: #4ade80;
+  --mf-warn: #facc15;
+  --mf-n1: #4ade80;
+  --mf-n2: #4ade80;
+  --mf-n3: #4ade80;
+  --mf-n4: #4ade80;
+  --mf-n5: #4ade80;
+  --mf-n6: #4ade80;
+  --mf-n7: #86efac;
+  --mf-n8: #86efac;
+  --mf-glow: #22c55e;
+}
+
+[data-theme='custom'] {
+  --mf-bg: #e2e8f0;
+  --mf-surface: #f8fafc;
+  --mf-text: #0f172a;
+  --mf-muted: #64748b;
+  --mf-accent: #2563eb;
+  --mf-cell-closed: #b8c4d4;
+  --mf-cell-closed-edge: #8a9ab0;
+  --mf-cell-open: #eef2f7;
+  --mf-start: #22c55e;
+  --mf-ok: #16a34a;
+  --mf-warn: #d97706;
+  --mf-glow: #93c5fd;
+}
+
+/* Hacker: fonte monoespaçada em tudo. */
+[data-theme='hacker'] body,
+[data-theme='hacker'] button,
+[data-theme='hacker'] select,
+[data-theme='hacker'] input {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+/* Espaço: fundo com estrelas (padrão de pontos sobre o fundo). */
+[data-theme='space'] body {
+  background-image: radial-gradient(rgb(255 255 255 / 0.5) 1px, transparent 1.5px), radial-gradient(rgb(255 255 255 / 0.25) 1px, transparent 1.5px);
+  background-size: 120px 120px, 53px 53px;
+}
+
 /* Cores dos números: sobrepõem o tema quando escolhidas (vêm depois, então ganham). */
 [data-scheme='vivid'] {
   --mf-n1: #ef4444;
@@ -259,8 +358,10 @@ body::before {
 
 /* ---------- Tabuleiro ---------- */
 
+/* Tabuleiro = coluna de linhas (Sprint 5: permite montar só as linhas visíveis). */
 .mf-board {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 2px; /* GAP em GameBoard.tsx */
   padding: 6px; /* BOARD_PADDING em GameBoard.tsx */
   width: max-content;
@@ -269,7 +370,13 @@ body::before {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  touch-action: manipulation;
+  /* pan-x/pan-y: a rolagem funciona, mas a pinça vai para o jogo (zoom), não para a página. */
+  touch-action: pan-x pan-y;
+}
+
+.mf-row {
+  display: grid;
+  gap: 2px; /* GAP em GameBoard.tsx */
 }
 
 .mf-cell {

@@ -158,7 +158,11 @@
     "glass": "Glassmorphism",
     "pastel": "Pastel",
     "flat": "Flat",
-    "contrast": "High contrast"
+    "contrast": "High contrast",
+    "nature": "Nature",
+    "space": "Space",
+    "hacker": "Hacker terminal",
+    "custom": "Custom"
   },
   "schemes": {
     "default": "From theme",
@@ -195,5 +199,87 @@
     "zen": "Zen mode",
     "mute": "Mute",
     "menu": "Back to menu"
+  },
+  "hub": {
+    "title": "Shop and progress",
+    "back": "Menu",
+    "open": "Shop, achievements and stats",
+    "openHint": "Spend your coins and see how you're doing",
+    "shop": "Shop",
+    "achievements": "Achievements",
+    "stats": "Statistics"
+  },
+  "shop": {
+    "themes": "Themes",
+    "flags": "Flags",
+    "bombs": "Bombs",
+    "palette": "Custom palette",
+    "paletteHint": "Pick your colors. They apply to the Custom theme.",
+    "paletteSave": "Save and use",
+    "paletteApplied": "Applied to the Custom theme.",
+    "unlockPalette": "Unlock for {{price}}",
+    "bought": "Bought: {{name}}. Now equipped.",
+    "notEnough": "Not enough coins.",
+    "equipped": "Equipped",
+    "equip": "Equip"
+  },
+  "palette": {
+    "bg": "Background",
+    "closed": "Closed",
+    "open": "Open",
+    "n1": "No. 1",
+    "n2": "No. 2",
+    "n3": "No. 3",
+    "n4": "No. 4",
+    "n5": "No. 5",
+    "n6": "No. 6",
+    "n7": "No. 7",
+    "n8": "No. 8"
+  },
+  "ach": {
+    "title": "Achievements",
+    "no-flags": {
+      "name": "No flags",
+      "desc": "Win without placing any flag."
+    },
+    "fast-10": {
+      "name": "Lightning",
+      "desc": "Win in under 10 seconds."
+    },
+    "second-click-boom": {
+      "name": "Bad luck",
+      "desc": "Explode on the second click."
+    },
+    "chord-10": {
+      "name": "Chord master",
+      "desc": "Open 10 or more cells with chording in one game."
+    },
+    "hard-win": {
+      "name": "Extreme defuser",
+      "desc": "Win on Extreme."
+    },
+    "daily-7": {
+      "name": "Daily streak",
+      "desc": "Win the Daily Challenge 7 days in a row."
+    },
+    "win-50": {
+      "name": "Veteran",
+      "desc": "Win 50 games."
+    }
+  },
+  "stats": {
+    "loading": "Loading…",
+    "empty": "Play a few games to see your statistics.",
+    "games": "Games",
+    "wins": "Wins",
+    "winRate": "Win rate",
+    "actions": "Actions",
+    "cps": "Clicks/s",
+    "cpsHint": "Approximate: counts actions that change the board.",
+    "winTime": "Average win time (recent days)",
+    "noWins": "No wins yet.",
+    "byDifficulty": "Wins by difficulty",
+    "heatmap": "Games per day (last 12 weeks)",
+    "heatmapHint": "Darker means more games that day."
   }
 }

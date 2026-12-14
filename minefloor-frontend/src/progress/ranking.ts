@@ -22,6 +22,10 @@ export interface GameResult {
   ranked: boolean;
   seedCode: string | null;
   dailyDate: string | null;
+  /** Campos da Sprint 6 (opcionais: resultados antigos não têm). */
+  flags?: number;
+  chords?: number;
+  exploded?: boolean;
 }
 
 export const TOP_N = 10;

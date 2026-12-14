@@ -23,6 +23,7 @@ export function Home() {
   const { apiStatus, daily, bootstrap } = useAppStore();
   const { coins, daily: dailyRecord, load } = useProgress();
   const playCode = useGameStore((s) => s.playCode);
+  const openHub = useGameStore((s) => s.openHub);
   const [copied, setCopied] = useState(false);
   const [config, setConfig] = useState<GameConfig | null>(null);
 
@@ -94,6 +95,16 @@ export function Home() {
           </select>
         </div>
       </header>
+
+      <button
+        type="button"
+        data-testid="open-hub"
+        onClick={() => openHub('shop')}
+        className="rounded-xl bg-surface px-4 py-3 text-left font-semibold shadow-sm"
+      >
+        🏪 {t('hub.open')}
+        <span className="block text-xs font-normal text-muted">{t('hub.openHint')}</span>
+      </button>
 
       <NewGamePanel onConfigChange={setConfig} />
 

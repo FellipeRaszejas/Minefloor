@@ -18,7 +18,9 @@ import { savePrefs } from '../storage/prefs';
 import { onFlag, onOpened, onWon } from '../features/feedback';
 import { useProgress, type FinishedSummary } from './progressStore';
 
-export type Screen = 'home' | 'game';
+export type Screen = 'home' | 'game' | 'hub';
+/** Abas do painel: loja, conquistas e estatísticas (Sprint 6). */
+export type HubTab = 'shop' | 'achievements' | 'stats';
 /** Ferramenta ativa: cavar (abrir) ou bandeira. No celular é a barra; no computador, a tecla F. */
 export type InputMode = 'dig' | 'flag';
 
@@ -54,6 +56,9 @@ interface GameState {
   setInputMode: (mode: InputMode) => void;
   toggleTool: () => void;
   toggleZen: () => void;
+  hubTab: HubTab;
+  openHub: (tab?: HubTab) => void;
+  closeHub: () => void;
 }
 
 /** Fila para gravações de progresso não se atropelarem (início do diário antes do fim da partida). */
@@ -197,5 +202,8 @@ export const useGameStore = create<GameState>((set, get) => {
     setInputMode: (inputMode) => set({ inputMode }),
     toggleTool: () => set((s) => ({ inputMode: s.inputMode === 'dig' ? 'flag' : 'dig' })),
     toggleZen: () => set((s) => ({ zen: !s.zen })),
+    hubTab: 'shop',
+    openHub: (tab) => set((s) => ({ screen: 'hub', hubTab: tab ?? s.hubTab })),
+    closeHub: () => set({ screen: 'home' }),
   };
 });

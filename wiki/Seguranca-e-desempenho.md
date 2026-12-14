@@ -77,3 +77,21 @@ Uma avaliação **honesta do estado atual** (Fase A). Não é uma auditoria prof
 - [ ] Testar o desfoque de vidro em celulares mais fracos (se pesar, desligar no celular).
 - [ ] Medir som e partículas em celular real.
 - [ ] Na Sprint 6, decidir quais skins e temas são pagos (hoje todos estão liberados).
+
+## Atualização: Sprints 5 e 6
+
+**Segurança**
+- `npm audit` em 2026-12-14, depois das Sprints 5 e 6: **0 vulnerabilidades**. Nenhuma dependência nova: gráficos, minimapa e loja foram feitos com código próprio.
+- A loja e as conquistas são **locais**: moedas, itens comprados e conquistas ficam no IndexedDB, que o próprio jogador pode alterar pelas ferramentas do navegador. É o mesmo risco aceito desde a Sprint 2, e continua aceito até a Fase B (ver a tabela de riscos acima).
+- A cor da paleta passa por validação (`#rrggbb`) antes de chegar ao CSS. Um valor estranho no armazenamento é descartado.
+
+**Desempenho**
+- Mapa 100x100: o navegador de teste montou 29 linhas (2.900 células) em vez de 10 mil. Ao rolar, a janela se move e o minimapa atualiza.
+- O minimapa é redesenhado só quando o jogo muda, não a cada quadro.
+- Gráficos são SVG simples: três gráficos, sem biblioteca.
+
+**Pendências novas**
+- [ ] Testar mapas 100x100 em celular real (pinça e rolagem com o dedo).
+- [ ] Testar o minimapa com a tela pequena do celular (talvez esconder).
+- [ ] Virtualização só por linhas: se a janela ficar muito larga (mapa 100 colunas em tela estreita), pode valer virtualizar também as colunas.
+- [ ] Calibrar os preços da loja jogando (P5).

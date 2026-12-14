@@ -235,3 +235,67 @@ sequenceDiagram
 ## 10. Atalho de teclado remapeado
 
 Pressionar **R** (ou a tecla que você escolheu) passa por: `GameScreen` (escuta `keydown`) → `actionForKey` (procura a ação na preferência) → ação correspondente (`restart`, `toggleTool`, `toggleZen`, `goHome` ou o mudo em `usePrefs`). A tela de preferências usa o caminho inverso para gravar: captura a tecla, checa conflito e salva.
+
+---
+
+## 11. Mapa grande: rolar e ver só as linhas visíveis (Sprint 5)
+
+```mermaid
+sequenceDiagram
+    participant U as Jogador
+    participant SC as scroller (div com overflow)
+    participant GB as GameBoard
+    participant VR as viewport.ts
+    participant MM as MiniMap
+
+    U->>SC: rola a página
+    SC->>GB: evento "scroll"
+    GB->>GB: setScroll(posição nova, se mudou)
+    GB->>VR: visibleRange(posição, altura, linha, total, folga)
+    VR-->>GB: primeira e última linha
+    GB->>GB: monta só essas linhas; espaçadores no resto
+    GB->>MM: view (onde está a área visível)
+    MM->>MM: desenha o retângulo azul
+```
+
+**Pontos para guardar:** o tabuleiro não sabe o tamanho que tem na tela; ele pergunta à função pura quais linhas mostrar. A barra de rolagem continua do tamanho total graças aos espaçadores.
+
+## 12. Comprar e equipar um tema (Sprint 6)
+
+```mermaid
+sequenceDiagram
+    participant U as Jogador
+    participant SH as Shop.tsx
+    participant PS as progressStore
+    participant DB as IndexedDB
+    participant PF as prefsStore
+    participant H as <html>
+
+    U->>SH: toca em "🪙 300" no tema Natureza
+    SH->>PS: buy('theme:nature')
+    PS->>PS: tem moedas? ainda não é dono?
+    PS->>DB: grava owned e coins (novo saldo)
+    PS-->>SH: ok
+    U->>SH: toca em "Equipar"
+    SH->>PF: update({ theme: 'nature' })
+    PF->>H: data-theme="nature"
+    PF-->>SH: a tela redesenha
+```
+
+**Pontos para guardar:** "comprado" e "equipado" são coisas diferentes. A compra vai para o banco; o equipar vai para as preferências.
+
+## 13. Fim de partida: conquistas e selos
+
+```mermaid
+flowchart LR
+    A["Partida termina"] --> B["recordFinished"]
+    B --> C["grava o resultado no histórico"]
+    C --> D["lê o histórico completo"]
+    D --> E["newlyUnlocked: regras puras"]
+    E --> F{"alguma nova?"}
+    F -- sim --> G["grava em achievements"]
+    G --> H["ResultBanner mostra os selos"]
+    F -- não --> H
+```
+
+**Pontos para guardar:** as regras de conquista não sabem nada de tela nem de banco. Recebem a partida e o histórico, e respondem sim ou não. Por isso cada regra tem teste.

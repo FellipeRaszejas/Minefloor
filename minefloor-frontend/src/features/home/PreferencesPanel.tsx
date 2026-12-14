@@ -13,12 +13,15 @@ import {
 import { findConflict, isReserved, keyLabel, normalizeKey } from '../../input/keys';
 import { BOMB_ICONS, FLAG_ICONS } from '../../render/skins';
 import { usePrefs } from '../../store/prefsStore';
+import { useProgress } from '../../store/progressStore';
+import { bombItemId, flagItemId, isOwned, themeItemId } from '../../shop/catalog';
 
 /** Aparência, som, controles e atalhos. Tudo é salvo no aparelho e aplicado na hora. */
 export function PreferencesPanel() {
   const { t } = useTranslation();
   const prefs = usePrefs((s) => s.prefs);
   const update = usePrefs((s) => s.update);
+  const owned = useProgress((s) => s.owned);
   const [capturing, setCapturing] = useState<KeyAction | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -53,7 +56,12 @@ export function PreferencesPanel() {
       <Group title={t('prefs.appearance')}>
         <Field label={t('prefs.theme')}>
           {THEMES.map((id) => (
-            <Chip key={id} active={prefs.theme === id} onClick={() => update({ theme: id })}>
+            <Chip
+              key={id}
+              active={prefs.theme === id}
+              locked={!isOwned(owned, themeItemId(id))}
+              onClick={() => update({ theme: id })}
+            >
               {t(`themes.${id}`)}
             </Chip>
           ))}
@@ -74,14 +82,24 @@ export function PreferencesPanel() {
         </Field>
         <Field label={t('prefs.flagSkin')}>
           {FLAG_SKINS.map((id) => (
-            <Chip key={id} active={prefs.flagSkin === id} onClick={() => update({ flagSkin: id })}>
+            <Chip
+              key={id}
+              active={prefs.flagSkin === id}
+              locked={!isOwned(owned, flagItemId(id))}
+              onClick={() => update({ flagSkin: id })}
+            >
               <span aria-hidden>{FLAG_ICONS[id]}</span> {t(`skins.flag.${id}`)}
             </Chip>
           ))}
         </Field>
         <Field label={t('prefs.bombSkin')}>
           {BOMB_SKINS.map((id) => (
-            <Chip key={id} active={prefs.bombSkin === id} onClick={() => update({ bombSkin: id })}>
+            <Chip
+              key={id}
+              active={prefs.bombSkin === id}
+              locked={!isOwned(owned, bombItemId(id))}
+              onClick={() => update({ bombSkin: id })}
+            >
               <span aria-hidden>{BOMB_ICONS[id]}</span> {t(`skins.bomb.${id}`)}
             </Chip>
           ))}
@@ -163,11 +181,23 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+function Chip({
+  active,
+  locked = false,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  locked?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
       aria-pressed={active}
+      disabled={locked}
+      title={locked ? 'Loja' : undefined}
       onClick={onClick}
       className={`rounded-full px-3 py-1.5 text-sm transition ${
         active ? 'bg-accent text-white shadow-sm' : 'bg-surface text-ink hover:brightness-95'

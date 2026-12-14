@@ -44,3 +44,16 @@ npm run test:backend
 
 ## Integração contínua
 O arquivo `.github/workflows/ci.yml` roda, a cada alteração enviada ao GitHub: verificação de tipos, testes e build do frontend; testes do backend.
+
+## Atualização: Sprints 5 e 6
+
+Frontend: **110 testes** (11 arquivos). Novos desde a Sprint 4:
+
+| Arquivo | O que cobre |
+|---|---|
+| `render/viewport.test.ts` | janela virtual (início, meio, fim, mapa pequeno), limites de zoom e de tamanho da célula |
+| `progress/achievements.test.ts` | cada conquista (inclusive a fronteira de 10 s), sequência do diário e o limite de 50 vitórias |
+| `progress/stats.test.ts` | totais, taxa, vitórias por dificuldade, CPS, tempo médio por dia e mapa de calor |
+| `shop/catalog.test.ts` | IDs únicos, preços positivos, gratuitos, item comprado, tema Personalizado |
+
+Verificado no navegador (não automatizado): mapa 100x100 monta 29 de 100 linhas; rolar e recalcular a janela; zoom pelo botão; compra de tema com saldo e bloqueio sem saldo; conquistas desbloqueadas e mostradas no resultado.

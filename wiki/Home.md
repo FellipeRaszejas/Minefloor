@@ -25,6 +25,8 @@ O projeto é dividido em um **frontend** (React + TypeScript) e um **backend** (
 - ✅ Sprint 2 — progressão local (pontuação, recordes, moedas, Desafio Diário, jogar por código, compartilhar e exportar imagem)
 - ✅ Sprint 3 — temas visuais (6), cores dos números, skins, modo daltônico em dominó, padrões, partículas, confete, parallax, cursor, Zen e destaque de vizinhos
 - ✅ Sprint 4 — som procedural com combo musical, música de fundo, volumes separados, mudo, vibração e atalhos personalizáveis
+- ✅ Sprint 5 — mapas grandes: virtualização acima de 2.500 células, zoom (Ctrl + roda, botões, pinça), minimapa
+- ✅ Sprint 6 — loja (temas Natureza, Espaço e Hacker, paleta personalizada, skins), 7 conquistas, painel de estatísticas com gráficos e mapa de calor
 
 Detalhes no [Roadmap](Roadmap).
 

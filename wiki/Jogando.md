@@ -124,3 +124,16 @@ Em **Atalhos**, toque em "Alterar" e pressione a nova tecla. O jogo avisa se a t
 - **Vitória:** chuva de confete.
 - **Revelação na derrota:** as bombas aparecem uma a uma, e as bandeiras erradas recebem um ✕.
 - Quem pediu "reduzir movimento" no sistema vê animações mais curtas e sem partículas.
+
+## Mapas grandes (Sprint 5)
+- Mapas com mais de 2.500 células só mostram as linhas da tela. Você não percebe a diferença, só que a rolagem fica fluida.
+- **Zoom:** Ctrl + roda do mouse, ou os botões − / + / 100% acima do tabuleiro. No celular, use a pinça com dois dedos.
+- **Minimapa** (canto inferior direito): mostra o mapa inteiro e onde você está. Toque nele para ir até aquele ponto.
+
+## Loja, conquistas e estatísticas (Sprint 6)
+Em **🏪 Loja, conquistas e estatísticas**, na tela inicial:
+- **Loja:** compre com moedas do jogo (não há dinheiro real). Depois de comprar, toque em **Equipar** para usar. Temas Natureza, Espaço e Terminal hacker; bandeiras e bombas extras; e a **paleta personalizada**, em que você escolhe as cores do tema Personalizado.
+- **Conquistas:** sete no total (sem bandeiras, relâmpago, azar total, mestre do chording, desarmador de Extremo, diário em dia e veterano). Os selos aparecem no resultado da partida.
+- **Estatísticas:** partidas, vitórias, taxa, tempo médio das vitórias por dia, vitórias por dificuldade e um mapa de calor das suas partidas nas últimas 12 semanas.
+
+Temas e skins gratuitos: Clássico, Neon, Glassmorphism, Pastel, Flat, Alto contraste, bandeira clássica e bomba padrão. Os efeitos (partículas, confete, parallax) continuam gratuitos.
