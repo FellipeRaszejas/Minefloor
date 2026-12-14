@@ -101,3 +101,24 @@ O "dia" é a data UTC, para ser o mesmo mapa no mundo todo no mesmo momento.
 - Configuração fixa por enquanto: **16x16, Médio, Clássico**.
 - Código do dia: `S16x16-D2-CL-dAAAAMMDD` (ex.: `S16x16-D2-CL-d20261214`).
 - A célula inicial segura é sorteada pela própria seed; ela e as vizinhas nunca têm bomba.
+
+## D22 — Som com a Web Audio API nativa (Sprint 4) ✅ (2026-12-14)
+- **Decisão:** sons e música são gerados pela API nativa do navegador, sem Tone.js.
+- **Motivo:** o jogo só precisa de tons simples e ruído. Uma biblioteca a mais aumentaria o código a manter e não traria ganho real.
+- **Consequência:** a música é uma progressão simples repetida. Se no futuro for preciso música mais elaborada, a biblioteca pode entrar ali.
+
+## D23 — Partículas em canvas próprio (Sprint 3) ✅ (2026-12-14)
+- **Decisão:** explosão e confete são feitos num canvas com código próprio (`render/fx.ts`), sem a biblioteca canvas-confetti.
+- **Motivo:** o efeito é simples e a biblioteca traria dependência sem necessidade.
+
+## D24 — Modo daltônico: dominó até 24 (Sprint 3) ✅ (2026-12-14)
+- **Decisão:** cada número vira faces de dominó de até 6 pontos. 24 pontos = quatro faces. Alternativa: padrões de fundo (textura por `n % 4`).
+- **Motivo:** o requisito pede cobrir até 24 e precisa ser legível sem depender da cor.
+
+## D25 — Skins liberadas até a loja existir (Sprint 3) ✅ (2026-12-14)
+- **Decisão:** temas, cores, bandeiras e bombas estão todos liberados na Sprint 3 e 4. A cobrança com moedas entra na Sprint 6.
+- **Motivo:** o jogo precisa das opções para ser testado; a loja depende de preços que ainda não foram calibrados.
+
+## D26 — Atalhos e preferências em um só lugar (Sprint 4) ✅ (2026-12-14)
+- **Decisão:** preferências de aparência, som, controles e atalhos ficam numa só tela e num só store (`prefsStore`). Controles que estavam no "Novo jogo" foram movidos para lá.
+- **Motivo:** evitar duas fontes de verdade para o mesmo dado.

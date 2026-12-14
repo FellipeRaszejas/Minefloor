@@ -4,7 +4,7 @@
 ```powershell
 npm test
 ```
-Roda o frontend (Vitest) e o backend (JUnit). Separado:
+Roda o frontend (Vitest, 81 testes) e o backend (JUnit, 21 testes). Separado:
 ```powershell
 npm run test:frontend
 ```
@@ -18,6 +18,10 @@ npm run test:backend
 |---|---|---|---|---|
 | Frontend | Vitest | 23 | `engine/engine.test.ts` | PRNG e mapas idênticos aos do Java, vizinhos, códigos de seed, primeiro clique seguro (200 mapas), tempo de geração |
 | Frontend | Vitest | 22 | `engine/game.test.ts` | Abrir em cadeia, bandeiras, chording, vitória e derrota, relógio, Contra o Tempo, salvar e restaurar, desempenho do 100x100 |
+| Frontend | Vitest | 4 | `audio/audio.test.ts` | Combo musical (frequências em escala) e janela do combo |
+| Frontend | Vitest | 7 | `input/keys.test.ts` | Atalhos: maiúsculas, Escape, conflito entre ações, teclas reservadas, rótulos |
+| Frontend | Vitest | 5 | `render/domino.test.ts` | Modo dominó: divisão em faces para 1 a 24 pontos |
+| Frontend | Vitest | 6 | `storage/prefs.test.ts` | Migração de preferências v2 → v3, valores inválidos, volumes, atalhos parciais |
 | Frontend | Vitest | 14 | `engine/score.test.ts` | Pontuação, moedas, tipos de partida, resumo em emojis, recordes |
 | Backend | JUnit 5 | 17 | `SharedFixturesTest` | O motor Java gera o mesmo que o TypeScript (PRNG, mapas, diário) |
 | Backend | JUnit 5 + MockMvc | 4 | `ApiEndpointsTest` | `/api/health`, `/api/time`, `/api/daily` (com o relógio parado) e o Swagger |

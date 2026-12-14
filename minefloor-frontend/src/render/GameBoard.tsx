@@ -1,7 +1,11 @@
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { STATE_FLAGGED, STATE_OPEN, type CellId } from '../engine';
 import { useIsTouch } from '../hooks/useIsTouch';
 import { useGameStore } from '../store/gameStore';
+import { usePrefs } from '../store/prefsStore';
+import type { NumberStyle } from '../storage/prefs';
+import { NumberGlyph } from './NumberGlyph';
+import { BOMB_ICONS, FLAG_ICONS } from './skins';
 import { lossTimeline, waveDelay } from './timeline';
 
 type Kind = 'closed' | 'start' | 'open' | 'flag' | 'mine' | 'exploded' | 'wrong';
@@ -27,16 +31,17 @@ function cellFromEvent(e: PointerEvent<HTMLElement>): CellId | null {
   return el ? Number(el.dataset.id) : null;
 }
 
-/** Tabuleiro jogável: células em DOM, animações em CSS, eventos delegados no contêiner. */
 /**
- * memo: o cronômetro redesenha a tela do jogo a cada 0,2 s; sem isto o tabuleiro inteiro
- * (até 10 mil células) seria recalculado a cada tique, mesmo sem nada ter mudado.
+ * Tabuleiro jogável: células em DOM, animações em CSS, eventos delegados no contêiner.
+ * memo: o cronômetro redesenha a tela a cada 0,2 s; o tabuleiro não deve acompanhar isso.
  */
 export const GameBoard = memo(function GameBoard() {
-  const { game, version, lastOpened, loss, dig, flag, invertButtons, inputMode } = useGameStore();
+  const { game, version, lastOpened, loss, dig, flag, inputMode } = useGameStore();
+  const prefs = usePrefs((s) => s.prefs);
   const isTouch = useIsTouch();
   const wrapRef = useRef<HTMLDivElement>(null);
   const press = useRef<Press | null>(null);
+  const hlRef = useRef<CellId[]>([]);
   const [wrapWidth, setWrapWidth] = useState(0);
 
   useEffect(() => {
@@ -49,7 +54,10 @@ export const GameBoard = memo(function GameBoard() {
 
   const width = game?.config.width ?? 1;
   const minCell = isTouch ? 32 : 22;
-  const cellSize = Math.max(minCell, Math.min(MAX_CELL_PX, Math.floor((wrapWidth - BOARD_PADDING * 2 - (width - 1) * GAP) / width) || minCell));
+  const cellSize = Math.max(
+    minCell,
+    Math.min(MAX_CELL_PX, Math.floor((wrapWidth - BOARD_PADDING * 2 - (width - 1) * GAP) / width) || minCell),
+  );
 
   // Visão de cada célula, recalculada só quando o jogo muda.
   const cells = useMemo(() => {
@@ -82,7 +90,27 @@ export const GameBoard = memo(function GameBoard() {
     press.current = null;
   };
 
+  /** Destaque de vizinhos (desktop): ao passar sobre um número aberto, contorna as vizinhas. */
+  const clearHl = () => {
+    const root = wrapRef.current;
+    if (root) for (const id of hlRef.current) root.querySelector(`[data-id="${id}"]`)?.classList.remove('mf-hl');
+    hlRef.current = [];
+  };
+
+  const onPointerOver = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const id = cellFromEvent(e);
+    clearHl();
+    if (id === null) return;
+    const g = useGameStore.getState().game;
+    const root = wrapRef.current;
+    if (!g || !root || g.board.state[id] !== STATE_OPEN || g.board.adjacent[id] === 0) return;
+    hlRef.current = [...g.topology.neighbors(id)];
+    for (const nb of hlRef.current) root.querySelector(`[data-id="${nb}"]`)?.classList.add('mf-hl');
+  };
+
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    clearHl();
     const id = cellFromEvent(e);
     if (id === null) return;
     cancelPress();
@@ -116,8 +144,10 @@ export const GameBoard = memo(function GameBoard() {
       const id = cellFromEvent(e) ?? p.id; // solta onde o mouse está, como no clássico
       if (e.button === 1) return dig(id); // meio: chording
       if (e.button !== 0 && e.button !== 2) return;
+      // Esquerdo abre (exceto se invertido); a ferramenta Bandeira (F) inverte o resultado.
       const primary = e.button === 0;
-      const opens = invertButtons ? !primary : primary;
+      let opens = primary ? !prefs.invertButtons : prefs.invertButtons;
+      if (inputMode === 'flag') opens = !opens;
       return opens ? dig(id) : flag(id);
     }
     return inputMode === 'dig' ? dig(p.id) : flag(p.id);
@@ -132,6 +162,7 @@ export const GameBoard = memo(function GameBoard() {
         aria-label="Minefloor"
         data-testid="board"
         data-status={game.status}
+        data-tool={inputMode}
         className={`mf-board mx-auto ${shake ? 'mf-shake' : ''}`}
         style={{
           gridTemplateColumns: `repeat(${width}, ${cellSize}px)`,
@@ -139,13 +170,29 @@ export const GameBoard = memo(function GameBoard() {
         }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
+        onPointerOver={onPointerOver}
         onPointerUp={onPointerUp}
         onPointerCancel={cancelPress}
-        onPointerLeave={(e) => e.pointerType === 'mouse' && cancelPress()}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') {
+            cancelPress();
+            clearHl();
+          }
+        }}
         onContextMenu={(e) => e.preventDefault()}
       >
         {cells.map((c, id) => (
-          <Cell key={id} id={id} kind={c.kind} n={c.n} delay={c.delay} size={cellSize} />
+          <Cell
+            key={id}
+            id={id}
+            kind={c.kind}
+            n={c.n}
+            delay={c.delay}
+            size={cellSize}
+            numberStyle={prefs.numberStyle}
+            flagSkin={prefs.flagSkin}
+            bombSkin={prefs.bombSkin}
+          />
         ))}
       </div>
     </div>
@@ -158,22 +205,39 @@ interface CellProps {
   n: number;
   delay?: number;
   size: number;
+  numberStyle: NumberStyle;
+  flagSkin: keyof typeof FLAG_ICONS;
+  bombSkin: keyof typeof BOMB_ICONS;
 }
 
-const ICON: Partial<Record<Kind, string>> = {
-  flag: '🚩',
-  wrong: '🚩',
-  mine: '💣',
-  exploded: '💥',
-};
-
-const Cell = memo(function Cell({ id, kind, n, delay, size }: CellProps) {
+const Cell = memo(function Cell({ id, kind, n, delay, size, numberStyle, flagSkin, bombSkin }: CellProps) {
   const style: CSSProperties & { '--d'?: string } = { width: size, height: size };
   if (delay !== undefined) style['--d'] = `${delay}ms`;
-  const content = kind === 'open' ? (n > 0 ? n : '') : ICON[kind];
+
+  let content: ReactNode = null;
+  if (kind === 'open') {
+    if (n > 0) {
+      // Cor do número: vem do tema/esquema (até 8 cores; acima de 8 usa a do 8).
+      style.color = `var(--mf-n${Math.min(n, 8)})`;
+      content = <NumberGlyph n={n} style={numberStyle} />;
+    }
+  } else if (kind === 'flag' || kind === 'wrong') content = FLAG_ICONS[flagSkin];
+  else if (kind === 'mine') content = BOMB_ICONS[bombSkin];
+  else if (kind === 'exploded') content = '💥';
+
+  const pat = kind === 'open' && numberStyle === 'pattern' ? n % 4 : undefined;
+
   return (
-    <div role="gridcell" data-id={id} data-kind={kind} data-n={kind === 'open' ? n : undefined} className="mf-cell" style={style}>
-      {content !== undefined && content !== '' && <span className="mf-glyph">{content}</span>}
+    <div
+      role="gridcell"
+      data-id={id}
+      data-kind={kind}
+      data-n={kind === 'open' ? n : undefined}
+      data-pat={pat}
+      className="mf-cell"
+      style={style}
+    >
+      {content !== null && <span className="mf-glyph">{content}</span>}
     </div>
   );
 });

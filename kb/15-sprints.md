@@ -72,3 +72,9 @@ Battle Royale (10–50 jogadores), torneios semanais.
 
 ## Observação sobre duração
 As sprints não têm a mesma carga (ex.: Sprint 7 e Sprint 11 são as maiores). Se usarmos sprints de duração fixa, essas duas podem ser divididas em duas.
+
+## Registro das Sprints 3 e 4 (2026-12-14)
+- **Sprint 3 ✅:** 6 temas (com efeitos próprios: vidro, neon, flat, alto contraste), cores dos números (4 esquemas), 6 bandeiras e 6 bombas, dominó e padrões para daltonismo, partículas de explosão, confete, tremor, parallax, cursor por ferramenta, Zen e destaque de vizinhos.
+- **Sprint 4 ✅:** sons procedurais com combo musical, música de fundo, volumes separados, mudo, vibração (Android), atalhos remapeáveis com detecção de conflito.
+- **Backend:** sem mudança nas duas sprints (regra da fase A).
+- **Pendente:** testar som e vidro em celular real (ver Seguranca-e-desempenho).

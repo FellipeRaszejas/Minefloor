@@ -58,3 +58,22 @@ Uma avaliação **honesta do estado atual** (Fase A). Não é uma auditoria prof
 | A partida é salva por inteiro a cada ação (texto com as bombas e o estado) | Aceitável hoje; se pesar em mapas grandes, gravar com intervalo mínimo (*debounce*) |
 | Sem teste de desempenho real em celulares | Validar em aparelhos reais antes da Sprint 5 |
 | Modo "sem adivinhação" exige gerar e testar muitos mapas | Roda em *Web Worker* (fora da tela principal), com animação de "gerando mapa" e densidade limitada (Sprint 8) |
+
+## Atualização: Sprints 3 e 4
+
+**Segurança**
+- `npm audit` rodado de novo em 2026-12-14, depois das Sprints 3 e 4: **0 vulnerabilidades**.
+- As dependências de runtime do frontend continuam só cinco (React, React-DOM, i18next, react-i18next e Zustand). Som, partículas, temas e atalhos foram escritos sem bibliotecas novas: menos código de terceiros para acompanhar.
+- Preferências e atalhos são lidos do `localStorage`. Um valor corrompido ou inventado é corrigido pela migração (`migratePrefs`) e não chega à tela. Um atalho não consegue executar nada fora das cinco ações previstas.
+- O áudio e a vibração não enviam nem guardam dado nenhum.
+
+**Desempenho**
+- Temas trocam variáveis CSS: a troca não reconstrói o tabuleiro. Só o desfoque de vidro (Glassmorphism) custa mais, e fica restrito aos painéis e ao tabuleiro.
+- As partículas param sozinhas quando acabam; sem partícula, não há quadro de animação.
+- Destaque de vizinhos mexe em no máximo 8 elementos, sem passar pelo React.
+- Som: o motor de áudio cria poucos nós por som, e a música repete um acorde a cada 2,4 segundos. Não foi medido em celular de baixo desempenho: esse teste ainda precisa ser feito.
+
+**Pendências novas**
+- [ ] Testar o desfoque de vidro em celulares mais fracos (se pesar, desligar no celular).
+- [ ] Medir som e partículas em celular real.
+- [ ] Na Sprint 6, decidir quais skins e temas são pagos (hoje todos estão liberados).

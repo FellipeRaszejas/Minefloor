@@ -213,3 +213,9 @@ Rodar: `npm run test:backend` na raiz.
 
 - Não há autenticação nem limite de requisições: ok porque só existem leituras públicas sem dados sensíveis. Muda na Fase B.
 - Não há configuração de CORS: em desenvolvimento o Vite faz proxy; em produção front e back precisam ficar na mesma origem (ou configurar CORS). Ver [Segurança e desempenho](Seguranca-e-desempenho).
+
+---
+
+## Atualização: Sprints 3 e 4
+
+O backend **não mudou** nessas sprints. Temas, sons, partículas e atalhos são todos do navegador. Isso é coerente com a regra do projeto: o servidor só entra para o que precisa ser igual para todo mundo (ver seção 1).

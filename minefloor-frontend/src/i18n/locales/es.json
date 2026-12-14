@@ -88,7 +88,11 @@
     "hintTouchDig": "Toca para cavar · Mantén pulsado para poner bandera",
     "hintTouchFlag": "Toca para poner bandera · Mantén pulsado para cavar",
     "daily": "Desafío Diario",
-    "seed": "Mapa por código"
+    "seed": "Mapa por código",
+    "zen": "Zen",
+    "zenExit": "Salir del Zen",
+    "toolBtn": "Herramienta",
+    "toolState": "Herramienta activa: {{tool}}"
   },
   "footer": {
     "sprint": "Sprint 2 · Progresión local"
@@ -124,5 +128,72 @@
     "copied": "¡Copiado!",
     "png": "Guardar imagen",
     "code": "Código del mapa"
+  },
+  "prefs": {
+    "title": "Aspecto, sonido y atajos",
+    "appearance": "Aspecto",
+    "theme": "Tema",
+    "numbers": "Colores de los números",
+    "numberStyle": "Estilo de los números",
+    "flagSkin": "Bandera",
+    "bombSkin": "Bomba",
+    "parallax": "El fondo sigue al ratón",
+    "sound": "Sonido",
+    "mute": "Silenciar todo",
+    "music": "Música",
+    "sfx": "Efectos",
+    "haptics": "Vibración",
+    "hapticsNote": "Funciona en Android; en iPhone el navegador no permite vibrar.",
+    "layout": "Controles",
+    "shortcuts": "Atajos",
+    "change": "Cambiar",
+    "pressKey": "Pulsa una tecla…",
+    "reset": "Restaurar atajos por defecto",
+    "shortcutsConflict": "Esa tecla ya se usa para \"{{action}}\".",
+    "shortcutsReserved": "Esa tecla está reservada por el navegador."
+  },
+  "themes": {
+    "classic": "Clásico retro",
+    "neon": "Neón",
+    "glass": "Glassmorphism",
+    "pastel": "Pastel",
+    "flat": "Plano",
+    "contrast": "Alto contraste"
+  },
+  "schemes": {
+    "default": "Del tema",
+    "vivid": "Vivos",
+    "ocean": "Océano",
+    "mono": "Monocromático"
+  },
+  "styles": {
+    "digits": "Números",
+    "domino": "Dominó (daltonismo)",
+    "pattern": "Patrones"
+  },
+  "skins": {
+    "flag": {
+      "classic": "Clásica",
+      "skull": "Calavera",
+      "warning": "Peligro",
+      "star": "Estrella",
+      "pin": "Pin",
+      "target": "Diana"
+    },
+    "bomb": {
+      "mine": "Mina",
+      "dynamite": "Dinamita",
+      "clock": "Reloj",
+      "creeper": "Creeper",
+      "meteor": "Meteoro",
+      "naval": "Naval"
+    }
+  },
+  "keys": {
+    "restart": "Reiniciar",
+    "flagTool": "Herramienta bandera",
+    "zen": "Modo Zen",
+    "mute": "Silenciar",
+    "menu": "Volver al menú"
   }
 }

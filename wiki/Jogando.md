@@ -86,3 +86,41 @@ Se você fechar a aba no meio de uma partida, ao voltar aparece **Continuar part
 
 ## Idiomas
 Português, inglês e espanhol, na tela inicial. A escolha fica salva.
+
+## Aparência (Sprint 3)
+Em **Aparência, som e atalhos**, na tela inicial:
+- **Tema:** Clássico retrô, Neon, Glassmorphism, Pastel, Flat ou Alto contraste. Troca na hora, sem recarregar.
+- **Cores dos números:** do tema, vivas, oceano ou monocromático.
+- **Estilo dos números:** dígito, **dominó** (pontos, para daltonismo; funciona até 24) ou **padrões** (texturas de fundo, além da cor).
+- **Bandeira e bomba:** escolha entre os símbolos disponíveis.
+- **Fundo que acompanha o mouse:** liga ou desliga o efeito de profundidade (só com mouse).
+
+**Modo Zen** (tecla **Z** ou botão): esconde cabeçalho e dicas; só o tabuleiro fica na tela. Para sair, clique no botão do canto ou tecle Z de novo.
+
+**Ferramenta bandeira** (tecla **F** ou botão, no computador): com ela ativa, o botão esquerdo marca bandeira e o direito abre. O cursor muda para indicar a ferramenta.
+
+**Destaque de vizinhos** (computador): ao passar o mouse sobre um número, as células ao redor ganham contorno.
+
+## Som e vibração (Sprint 4)
+- O som é gerado pelo próprio jogo, sem arquivos. Ele começa depois do primeiro clique (exigência dos navegadores).
+- **Combo musical:** aberturas seguidas em menos de 1,2 segundo sobem de tom, numa escala. Quando o combo quebra, o tom volta ao início.
+- **Música de fundo** baixa e em loop.
+- Controles separados para **música** e **efeitos**, e um botão para **silenciar tudo** (tecla **M**).
+- **Vibração** (Android): pulso ao colocar bandeira e vibração forte na explosão. No iPhone, o navegador não permite.
+
+## Atalhos personalizáveis (Sprint 4)
+Em **Atalhos**, toque em "Alterar" e pressione a nova tecla. O jogo avisa se a tecla já for de outra ação ou se for reservada pelo navegador. "Restaurar atalhos padrão" volta ao original.
+
+| Ação | Padrão |
+|---|---|
+| Reiniciar | R |
+| Ferramenta bandeira | F |
+| Modo Zen | Z |
+| Silenciar | M |
+| Voltar ao menu | Esc |
+
+## Efeitos visuais
+- **Explosão:** partículas saem da bomba que explodiu, e a tela treme.
+- **Vitória:** chuva de confete.
+- **Revelação na derrota:** as bombas aparecem uma a uma, e as bandeiras erradas recebem um ✕.
+- Quem pediu "reduzir movimento" no sistema vê animações mais curtas e sem partículas.

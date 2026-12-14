@@ -23,7 +23,8 @@ O projeto é dividido em um **frontend** (React + TypeScript) e um **backend** (
 - ✅ Sprint 0 — fundação (monorepo, API, motor, testes, CI)
 - ✅ Sprint 1 — núcleo jogável (tamanhos, dificuldades, bandeiras, chording, Clássico e Contra o Tempo, controles de celular, salvamento automático)
 - ✅ Sprint 2 — progressão local (pontuação, recordes, moedas, Desafio Diário, jogar por código, compartilhar e exportar imagem)
-- ⏭ Sprint 3 — temas visuais, animações e efeitos
+- ✅ Sprint 3 — temas visuais (6), cores dos números, skins, modo daltônico em dominó, padrões, partículas, confete, parallax, cursor, Zen e destaque de vizinhos
+- ✅ Sprint 4 — som procedural com combo musical, música de fundo, volumes separados, mudo, vibração e atalhos personalizáveis
 
 Detalhes no [Roadmap](Roadmap).
 

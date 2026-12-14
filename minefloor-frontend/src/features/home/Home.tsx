@@ -10,6 +10,7 @@ import { useProgress } from '../../store/progressStore';
 import { LANGUAGES, type Language } from '../../storage/prefs';
 import { NewGamePanel } from './NewGamePanel';
 import { SeedPanel } from './SeedPanel';
+import { PreferencesPanel } from './PreferencesPanel';
 
 const STATUS_COLOR: Record<ApiStatus, string> = {
   checking: 'bg-muted',
@@ -164,6 +165,8 @@ export function Home() {
       </section>
 
       <SeedPanel config={config} />
+
+      <PreferencesPanel />
 
       <footer className="mt-auto text-center text-xs text-muted">{t('footer.sprint')}</footer>
     </div>

@@ -194,3 +194,55 @@ Um robô (GitHub Actions) roda os testes e o build a cada alteração. Arquivo `
 | Record/validação | `GameConfig.java` |
 | Teste de contrato | `SharedFixturesTest.java`, `engine.test.ts` |
 | Perfis | `application-prod.properties` |
+
+---
+
+## Conceitos das Sprints 3 e 4
+
+### 🟡 Atributos de dados e seletores de atributo (CSS)
+O `<html>` recebe `data-theme="neon"`, e o CSS escolhe as cores por esse atributo. Um mesmo elemento muda de aparência sem que o JavaScript mexa nele.
+- Onde: `prefsStore.ts` (`apply`) e `index.css` (`[data-theme='neon'] { ... }`).
+
+### 🟡 Variáveis CSS (*custom properties*)
+`--mf-bg` guarda uma cor. Os componentes usam `var(--mf-bg)`, nunca a cor direta. Trocar o valor da variável troca o tema inteiro.
+
+### 🟡 Efeitos de vidro (`backdrop-filter`)
+Desfoca o que está atrás de um elemento translúcido. Caro se usado em muitos elementos, por isso só nos painéis, nunca nas células.
+
+### 🟡 Validação e migração de dados externos
+Dado que vem do armazenamento pode estar em qualquer formato. `migratePrefs` aceita tudo, troca o inválido pelo padrão e preserva o que é válido. É o mesmo princípio de "estado inválido não pode existir" do backend, aplicado a dados que não controlamos.
+- Onde: `storage/prefs.ts`, testado em `prefs.test.ts`.
+
+### 🔴 Web Audio API: grafo de áudio
+Som no navegador é um grafo: fontes (osciladores, ruído) → ganhos e filtros → destino. Cada nó faz uma coisa. O volume é um nó de ganho; o envelope é uma rampa de ganho ao longo do tempo.
+- Onde: `audio/audio.ts`.
+
+### 🔴 Envelope ADSR (simplificado)
+Um som não liga e desliga de uma vez. Sobe rápido (ataque), cai devagar (decaimento). Sem isso, o som "estala". Aqui é uma rampa exponencial de 0,01 s e outra até o silêncio.
+
+### 🔴 Escalas musicais e combo como função pura
+`comboFrequency(step)` converte um número de degrau em frequência numa escala. Nada de tabela de notas: é matemática (cada semitom é uma potência de 2^(1/12)). Função pura, testada.
+- Onde: `audio/audio.ts`.
+
+### 🔴 Política de autoplay e gesto do usuário
+Navegadores bloqueiam som antes de um clique ou tecla. O jogo guarda essa restrição: o contexto de áudio só nasce no primeiro gesto (`audio.unlock()`), e os sons antes disso são ignorados.
+
+### 🔴 Canvas e laço de animação (`requestAnimationFrame`)
+O navegador chama `step` a cada quadro (cerca de 60 por segundo). Cada chamada redesenha as partículas e, quando não há mais nenhuma, o laço para. É a forma de animar sem travar a página.
+- Onde: `render/fx.ts`.
+
+### 🔴 Captura de eventos na fase de captura
+Um listener com `true` como terceiro argumento recebe a tecla antes de qualquer outro elemento. É isso que deixa a tela de atalhos "pegar" a próxima tecla sem o jogo reagir a ela.
+- Onde: `PreferencesPanel.tsx`.
+
+### 🔴 Atualização direta do DOM fora do React (por performance)
+O destaque de vizinhos troca `classList` diretamente. O React não participa, porque redesenhar o tabuleiro a cada movimento de mouse seria caro. Regra: usar isso só quando o custo do React for comprovadamente alto.
+- Onde: `render/GameBoard.tsx` (`onPointerOver`).
+
+### 🔴 Preferência de movimento reduzido (acessibilidade)
+`prefers-reduced-motion` é uma informação do sistema operacional. O jogo consulta essa preferência no CSS (animações mais curtas) e no JavaScript (partículas desligadas).
+- Onde: `index.css`, `render/fx.ts`, `App.tsx`.
+
+### 🔴 Estado derivado em duas camadas
+O mapa de cores (dígito, dominó, padrão) é decidido pela preferência, e o componente só desenha. A mesma célula aceita três "vistas" sem mudar a regra por trás. É a separação entre dado e apresentação, levada ao nível de cada célula.
+- Onde: `render/NumberGlyph.tsx`, `render/domino.ts`.

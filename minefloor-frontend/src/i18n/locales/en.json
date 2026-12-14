@@ -88,7 +88,11 @@
     "hintTouchDig": "Tap to dig · Hold to flag",
     "hintTouchFlag": "Tap to flag · Hold to dig",
     "daily": "Daily Challenge",
-    "seed": "Map by code"
+    "seed": "Map by code",
+    "zen": "Zen",
+    "zenExit": "Exit Zen",
+    "toolBtn": "Tool",
+    "toolState": "Active tool: {{tool}}"
   },
   "footer": {
     "sprint": "Sprint 2 · Local progression"
@@ -124,5 +128,72 @@
     "copied": "Copied!",
     "png": "Save image",
     "code": "Map code"
+  },
+  "prefs": {
+    "title": "Look, sound and shortcuts",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "numbers": "Number colors",
+    "numberStyle": "Number style",
+    "flagSkin": "Flag",
+    "bombSkin": "Bomb",
+    "parallax": "Background follows the mouse",
+    "sound": "Sound",
+    "mute": "Mute everything",
+    "music": "Music",
+    "sfx": "Effects",
+    "haptics": "Vibration",
+    "hapticsNote": "Works on Android; iPhone browsers do not allow vibration.",
+    "layout": "Controls",
+    "shortcuts": "Shortcuts",
+    "change": "Change",
+    "pressKey": "Press a key…",
+    "reset": "Restore default shortcuts",
+    "shortcutsConflict": "That key is already used for \"{{action}}\".",
+    "shortcutsReserved": "That key is reserved by the browser."
+  },
+  "themes": {
+    "classic": "Retro classic",
+    "neon": "Neon",
+    "glass": "Glassmorphism",
+    "pastel": "Pastel",
+    "flat": "Flat",
+    "contrast": "High contrast"
+  },
+  "schemes": {
+    "default": "From theme",
+    "vivid": "Vivid",
+    "ocean": "Ocean",
+    "mono": "Monochrome"
+  },
+  "styles": {
+    "digits": "Numbers",
+    "domino": "Domino (colorblind)",
+    "pattern": "Patterns"
+  },
+  "skins": {
+    "flag": {
+      "classic": "Classic",
+      "skull": "Skull",
+      "warning": "Warning",
+      "star": "Star",
+      "pin": "Pin",
+      "target": "Target"
+    },
+    "bomb": {
+      "mine": "Mine",
+      "dynamite": "Dynamite",
+      "clock": "Clock",
+      "creeper": "Creeper",
+      "meteor": "Meteor",
+      "naval": "Naval"
+    }
+  },
+  "keys": {
+    "restart": "Restart",
+    "flagTool": "Flag tool",
+    "zen": "Zen mode",
+    "mute": "Mute",
+    "menu": "Back to menu"
   }
 }

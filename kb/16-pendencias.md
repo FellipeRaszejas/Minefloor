@@ -16,3 +16,6 @@ Pontos abertos. Nenhum bloqueia a Sprint 0.
 | P10 | Fases da Campanha (quantidade e formatos) | — | Sprint 8 |
 | P11 | "Imagem de referência" do tema Clássico | não recebida; usar visual tradicional cinza/azul | Sprint 3 |
 | P12 | Hospedagem (onde rodar front e API) | — | antes do primeiro deploy |
+
+| P13 | Quais skins, temas e efeitos são pagos (D25) | Hoje tudo liberado | Sprint 6 |
+| P14 | Desempenho do desfoque de vidro e do som em celular real | Não testado | antes da Sprint 6 |

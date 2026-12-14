@@ -32,8 +32,7 @@ function initialSize(cfg: GameConfig | null): SizeKey {
 export function NewGamePanel({ onConfigChange }: { onConfigChange?: (config: GameConfig | null) => void }) {
   const { t } = useTranslation();
   const isTouch = useIsTouch();
-  const { newGame, continueSaved, hasSave, invertButtons, leftHanded, setInvertButtons, setLeftHanded } =
-    useGameStore();
+  const { newGame, continueSaved, hasSave } = useGameStore();
 
   const last = loadPrefs().lastConfig;
   const [sizeKey, setSizeKey] = useState<SizeKey>(initialSize(last));
@@ -128,19 +127,6 @@ export function NewGamePanel({ onConfigChange }: { onConfigChange?: (config: Gam
         {mode === 'CL' ? t('mode.CLHint') : !error && t('mode.TAHint', { time: formatTime(timeLimitMs(config)) })}
       </p>
 
-      <details className="text-sm">
-        <summary className="cursor-pointer text-muted">{t('controls.label')}</summary>
-        <div className="mt-2 flex flex-col gap-2">
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={invertButtons} onChange={(e) => setInvertButtons(e.target.checked)} />
-            {t('controls.invert')}
-          </label>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={leftHanded} onChange={(e) => setLeftHanded(e.target.checked)} />
-            {t('controls.leftHanded')}
-          </label>
-        </div>
-      </details>
 
       {error && (
         <p role="alert" className="text-sm font-medium text-red-600">

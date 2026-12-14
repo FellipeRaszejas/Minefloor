@@ -174,3 +174,64 @@ Regra de ouro: **se mudar o algoritmo de geração, mude os dois lados, regenere
 | Mapa, tempo, estado da partida | Memória (objeto `Game`) | `engine/game.ts` |
 
 Nada disso vai para um banco de dados externo na Fase A.
+
+---
+
+## 8. Escolher um tema (Sprints 3 e 4)
+
+```mermaid
+sequenceDiagram
+    participant U as Jogador
+    participant PP as PreferencesPanel
+    participant PS as prefsStore
+    participant ST as storage/prefs
+    participant H as <html> data-theme
+    participant CSS as index.css
+    participant GB as GameBoard
+
+    U->>PP: escolhe "Neon"
+    PP->>PS: update({ theme: 'neon' })
+    PS->>ST: savePrefs (grava no localStorage)
+    PS->>H: apply(): data-theme="neon"
+    H->>CSS: [data-theme='neon'] vale, variáveis trocam
+    PS-->>GB: quem assina redesenha (skin/estilo)
+    Note over CSS,GB: as células não recebem cor nova via JavaScript:<br/>o navegador recalcula as variáveis
+```
+
+**Pontos para guardar:** a preferência é a fonte única; o `<html>` é só o efeito colateral; as cores moram no CSS.
+
+## 9. Clicar numa célula agora também faz som, vibra e solta partículas
+
+```mermaid
+sequenceDiagram
+    participant GB as GameBoard
+    participant GS as gameStore.act
+    participant G as Game (motor)
+    participant FB as feedback.ts
+    participant AU as audio.ts
+    participant FX as fx.ts (canvas)
+    participant VB as haptics.ts
+
+    GB->>GS: dig(id)
+    GS->>G: reveal(id, agora)
+    G-->>GS: { changed, opened, exploded }
+    GS->>FB: onOpened(quantas, explodiu?)
+    alt explodiu
+        FB->>AU: explode() (ruído + pulso grave)
+        FB->>VB: vibrate([200,100,300])
+        FB->>FX: burst(centro da bomba, cores de fogo)
+    else abriu várias
+        FB->>AU: cascade(n) (sobe o combo)
+    else abriu uma
+        FB->>AU: click()
+    end
+```
+
+**Pontos para guardar**
+- O motor **não sabe** que existe som. Quem decide o efeito é `feedback.ts`, depois que o motor responde.
+- Por isso dá para testar as regras sem áudio, e trocar o som sem mexer nas regras.
+- Primeiro clique do jogador libera o som (política do navegador); antes disso, a chamada é ignorada.
+
+## 10. Atalho de teclado remapeado
+
+Pressionar **R** (ou a tecla que você escolheu) passa por: `GameScreen` (escuta `keydown`) → `actionForKey` (procura a ação na preferência) → ação correspondente (`restart`, `toggleTool`, `toggleZen`, `goHome` ou o mudo em `usePrefs`). A tela de preferências usa o caminho inverso para gravar: captura a tecla, checa conflito e salva.

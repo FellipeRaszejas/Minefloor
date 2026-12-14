@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 /*
- * Temas por variáveis CSS (kb/07-temas-e-visual.md).
- * Sprint 0 traz só o tema base; os demais chegam na Sprint 3.
+ * Temas (kb/07): cada um é um conjunto de variáveis CSS, ativado por data-theme no <html>.
+ * Trocar de tema não recarrega a página: só troca os valores das variáveis.
  */
 :root,
 [data-theme='classic'] {
@@ -25,6 +25,154 @@
   --mf-n6: #0e7490;
   --mf-n7: #111827;
   --mf-n8: #6b7280;
+  --mf-glow: #93c5fd;
+}
+
+[data-theme='neon'] {
+  --mf-bg: #0b0f1a;
+  --mf-surface: #111827;
+  --mf-text: #e2e8f0;
+  --mf-muted: #94a3b8;
+  --mf-accent: #22d3ee;
+  --mf-cell-closed: #1e293b;
+  --mf-cell-closed-edge: #0f172a;
+  --mf-cell-open: #0f2a3d;
+  --mf-start: #a3e635;
+  --mf-ok: #22c55e;
+  --mf-warn: #f59e0b;
+  --mf-n1: #22d3ee;
+  --mf-n2: #4ade80;
+  --mf-n3: #f472b6;
+  --mf-n4: #a78bfa;
+  --mf-n5: #facc15;
+  --mf-n6: #fb923c;
+  --mf-n7: #f8fafc;
+  --mf-n8: #94a3b8;
+  --mf-glow: #22d3ee;
+}
+
+[data-theme='glass'] {
+  --mf-bg: #c7d2fe;
+  --mf-surface: rgb(255 255 255 / 0.35);
+  --mf-text: #1e1b4b;
+  --mf-muted: #4c4f7a;
+  --mf-accent: #6366f1;
+  --mf-cell-closed: rgb(255 255 255 / 0.5);
+  --mf-cell-closed-edge: rgb(99 102 241 / 0.35);
+  --mf-cell-open: rgb(255 255 255 / 0.75);
+  --mf-start: #34d399;
+  --mf-ok: #16a34a;
+  --mf-warn: #d97706;
+  --mf-n1: #1d4ed8;
+  --mf-n2: #15803d;
+  --mf-n3: #dc2626;
+  --mf-n4: #4338ca;
+  --mf-n5: #7f1d1d;
+  --mf-n6: #0e7490;
+  --mf-n7: #111827;
+  --mf-n8: #4b5563;
+  --mf-glow: #a5b4fc;
+}
+
+[data-theme='pastel'] {
+  --mf-bg: #fdf2f8;
+  --mf-surface: #ffffff;
+  --mf-text: #475569;
+  --mf-muted: #94a3b8;
+  --mf-accent: #a78bfa;
+  --mf-cell-closed: #ddd6fe;
+  --mf-cell-closed-edge: #c4b5fd;
+  --mf-cell-open: #fdf4ff;
+  --mf-start: #bbf7d0;
+  --mf-ok: #059669;
+  --mf-warn: #d97706;
+  --mf-n1: #7c3aed;
+  --mf-n2: #059669;
+  --mf-n3: #e11d48;
+  --mf-n4: #2563eb;
+  --mf-n5: #d97706;
+  --mf-n6: #0891b2;
+  --mf-n7: #334155;
+  --mf-n8: #64748b;
+  --mf-glow: #f5d0fe;
+}
+
+[data-theme='flat'] {
+  --mf-bg: #f1f5f9;
+  --mf-surface: #ffffff;
+  --mf-text: #0f172a;
+  --mf-muted: #64748b;
+  --mf-accent: #0ea5e9;
+  --mf-cell-closed: #cbd5e1;
+  --mf-cell-closed-edge: #cbd5e1;
+  --mf-cell-open: #f8fafc;
+  --mf-start: #86efac;
+  --mf-ok: #22c55e;
+  --mf-warn: #f59e0b;
+  --mf-n1: #0284c7;
+  --mf-n2: #16a34a;
+  --mf-n3: #dc2626;
+  --mf-n4: #7c3aed;
+  --mf-n5: #ea580c;
+  --mf-n6: #0d9488;
+  --mf-n7: #1e293b;
+  --mf-n8: #64748b;
+  --mf-glow: #bae6fd;
+}
+
+[data-theme='contrast'] {
+  --mf-bg: #000000;
+  --mf-surface: #000000;
+  --mf-text: #ffffff;
+  --mf-muted: #e5e5e5;
+  --mf-accent: #ffff00;
+  --mf-cell-closed: #1f1f1f;
+  --mf-cell-closed-edge: #ffffff;
+  --mf-cell-open: #000000;
+  --mf-start: #00ff00;
+  --mf-ok: #00ff00;
+  --mf-warn: #ffff00;
+  --mf-n1: #00aaff;
+  --mf-n2: #00ff66;
+  --mf-n3: #ff4444;
+  --mf-n4: #6666ff;
+  --mf-n5: #ff9900;
+  --mf-n6: #00ffff;
+  --mf-n7: #ffffff;
+  --mf-n8: #bbbbbb;
+  --mf-glow: #ffff00;
+}
+
+/* Cores dos números: sobrepõem o tema quando escolhidas (vêm depois, então ganham). */
+[data-scheme='vivid'] {
+  --mf-n1: #ef4444;
+  --mf-n2: #22c55e;
+  --mf-n3: #eab308;
+  --mf-n4: #3b82f6;
+  --mf-n5: #a855f7;
+  --mf-n6: #f97316;
+  --mf-n7: #ec4899;
+  --mf-n8: #14b8a6;
+}
+[data-scheme='ocean'] {
+  --mf-n1: #0ea5e9;
+  --mf-n2: #0284c7;
+  --mf-n3: #0369a1;
+  --mf-n4: #075985;
+  --mf-n5: #38bdf8;
+  --mf-n6: #7dd3fc;
+  --mf-n7: #0c4a6e;
+  --mf-n8: #1e3a8a;
+}
+[data-scheme='mono'] {
+  --mf-n1: #9ca3af;
+  --mf-n2: #6b7280;
+  --mf-n3: #4b5563;
+  --mf-n4: #374151;
+  --mf-n5: #1f2937;
+  --mf-n6: #111827;
+  --mf-n7: #030712;
+  --mf-n8: #d1d5db;
 }
 
 @theme inline {
@@ -51,26 +199,65 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Célula do tabuleiro: só CSS, nunca Framer Motion (D5). */
-.mf-cell {
-  aspect-ratio: 1;
-  border-radius: 3px;
-  background: var(--mf-cell-closed);
-  box-shadow: inset 0 -2px 0 var(--mf-cell-closed-edge);
+/* Fundo com brilho que se move levemente com o mouse (parallax, Sprint 3). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -40px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.35;
+  background:
+    radial-gradient(circle at 20% 15%, var(--mf-glow) 0, transparent 35%),
+    radial-gradient(circle at 85% 80%, var(--mf-glow) 0, transparent 30%);
+  transform: translate3d(calc(var(--mf-px, 0) * -30px), calc(var(--mf-py, 0) * -30px), 0);
+  transition: transform 0.4s ease-out;
 }
 
-.mf-cell[data-start='true'] {
-  background: var(--mf-start);
-  animation: mf-pulse 1.6s ease-in-out infinite;
+[data-theme='glass'] body {
+  background: linear-gradient(135deg, #c7d2fe, #fbcfe8 50%, #bae6fd);
 }
 
-@keyframes mf-pulse {
-  50% {
-    filter: brightness(1.25);
-  }
+/* ---------- Efeitos por tema ---------- */
+
+/* Glass: painéis translúcidos com desfoque do fundo (backdrop-filter). */
+[data-theme='glass'] .bg-surface {
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.5);
+}
+[data-theme='glass'] .mf-board {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-/* ---------- Tabuleiro jogável ---------- */
+/* Neon: contorno luminoso nas células abertas. */
+[data-theme='neon'] .mf-cell[data-kind='open'] {
+  box-shadow: inset 0 0 0 1px var(--mf-glow);
+}
+
+/* Flat: sem sombras nem relevo. */
+[data-theme='flat'] .shadow-sm,
+[data-theme='flat'] .shadow-md,
+[data-theme='flat'] .shadow-lg,
+[data-theme='flat'] .shadow,
+[data-theme='flat'] .mf-board,
+[data-theme='flat'] .mf-cell {
+  box-shadow: none;
+}
+
+/* Alto contraste: texto de botão preto sobre o amarelo, e contorno branco nas células fechadas. */
+[data-theme='contrast'] .bg-accent {
+  color: #000;
+}
+[data-theme='contrast'] .mf-cell[data-kind='closed'] {
+  box-shadow: inset 0 0 0 2px #fff;
+}
+[data-theme='contrast'] .bg-surface {
+  border: 2px solid #fff;
+}
+
+/* ---------- Tabuleiro ---------- */
 
 .mf-board {
   display: grid;
@@ -83,6 +270,13 @@ body {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   touch-action: manipulation;
+}
+
+.mf-cell {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--mf-cell-closed);
+  box-shadow: inset 0 -2px 0 var(--mf-cell-closed-edge);
 }
 
 .mf-board .mf-cell {
@@ -99,9 +293,37 @@ body {
   pointer-events: none;
 }
 
+/* Cursor personalizado (desktop): pá para cavar, bandeira para marcar. */
+.mf-board[data-tool='dig'] .mf-cell[data-kind='closed'],
+.mf-board[data-tool='dig'] .mf-cell[data-kind='start'] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M14 3l7 7-3 1-5 5-2 6-2-2-6-2 6-2 5-5 1-3z' fill='%23475569' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 4 20, pointer;
+}
+.mf-board[data-tool='flag'] .mf-cell[data-kind='closed'],
+.mf-board[data-tool='flag'] .mf-cell[data-kind='start'] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5 3v18M5 4h12l-3 4 3 4H5' fill='none' stroke='%23e11d48' stroke-width='2'/%3E%3C/svg%3E") 4 20, pointer;
+}
+
 .mf-cell[data-kind='start'] {
   background: var(--mf-start);
   animation: mf-pulse 1.6s ease-in-out infinite;
+}
+
+/* Preview do Desafio Diário (BoardPreview). */
+.mf-cell[data-start='true'] {
+  background: var(--mf-start);
+  animation: mf-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes mf-pulse {
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+/* Destaque de vizinhos ao passar o mouse sobre um número (Sprint 3). */
+.mf-cell.mf-hl {
+  outline: 2px solid var(--mf-glow);
+  outline-offset: -2px;
 }
 
 @media (hover: hover) {
@@ -114,6 +336,28 @@ body {
 
 .mf-board .mf-cell:active {
   filter: brightness(0.95);
+}
+
+/* Modo padrões geométricos (kb/10): sutil, para diferenciar sem depender só da cor. */
+.mf-cell[data-kind='open'][data-pat='1'] {
+  background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgb(0 0 0 / 0.06) 4px 6px);
+}
+.mf-cell[data-kind='open'][data-pat='2'] {
+  background-image: radial-gradient(rgb(0 0 0 / 0.12) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+}
+.mf-cell[data-kind='open'][data-pat='3'] {
+  background-image:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.05) 0 2px, transparent 2px 5px);
+}
+
+/* Dominó (modo daltônico): as faces seguem a altura do número. */
+.mf-domino {
+  display: inline-block;
+  height: 0.9em;
+  width: auto;
+  vertical-align: middle;
 }
 
 /* Célula aberta: animação com atraso por célula (--d) = efeito onda. */
@@ -129,15 +373,6 @@ body {
   animation: mf-pop 220ms ease-out backwards;
   animation-delay: var(--d, 0ms);
 }
-
-.mf-cell[data-n='1'] { color: var(--mf-n1); }
-.mf-cell[data-n='2'] { color: var(--mf-n2); }
-.mf-cell[data-n='3'] { color: var(--mf-n3); }
-.mf-cell[data-n='4'] { color: var(--mf-n4); }
-.mf-cell[data-n='5'] { color: var(--mf-n5); }
-.mf-cell[data-n='6'] { color: var(--mf-n6); }
-.mf-cell[data-n='7'] { color: var(--mf-n7); }
-.mf-cell[data-n='8'] { color: var(--mf-n8); }
 
 .mf-cell[data-kind='flag'] .mf-glyph {
   animation: mf-plant 240ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
@@ -202,6 +437,16 @@ body {
   animation: mf-slide 260ms ease-out;
 }
 
+/* Canvas das partículas (render/fx.ts): sobre a página, sem capturar cliques. */
+.mf-fx {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 60;
+}
+
 @keyframes mf-uncover {
   from {
     background: var(--mf-cell-closed);
@@ -238,12 +483,25 @@ body {
 }
 
 @keyframes mf-shake {
-  0%, 100% { transform: translate(0, 0); }
-  15% { transform: translate(-6px, 2px); }
-  30% { transform: translate(5px, -3px); }
-  45% { transform: translate(-4px, 3px); }
-  60% { transform: translate(3px, -2px); }
-  80% { transform: translate(-2px, 1px); }
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-6px, 2px);
+  }
+  30% {
+    transform: translate(5px, -3px);
+  }
+  45% {
+    transform: translate(-4px, 3px);
+  }
+  60% {
+    transform: translate(3px, -2px);
+  }
+  80% {
+    transform: translate(-2px, 1px);
+  }
 }
 
 @keyframes mf-slide {
@@ -262,5 +520,8 @@ body {
   .mf-cell[data-kind='wrong']::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+  }
+  body::before {
+    transition: none;
   }
 }

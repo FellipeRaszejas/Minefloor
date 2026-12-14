@@ -2,12 +2,24 @@
  * Estado da tela de jogo. O motor (Game) é mutável; `version` avisa o React que algo mudou.
  */
 import { create } from 'zustand';
-import { Game, randomSeed, type CellId, type GameConfig, type GameMeta, type LossReport, type SeedCode } from '../engine';
+import {
+  Game,
+  STATE_OPEN,
+  randomSeed,
+  type ActionResult,
+  type CellId,
+  type GameConfig,
+  type GameMeta,
+  type LossReport,
+  type SeedCode,
+} from '../engine';
 import { clearSave, readSave, writeSave } from '../storage/savegame';
-import { loadPrefs, savePrefs } from '../storage/prefs';
+import { savePrefs } from '../storage/prefs';
+import { onFlag, onOpened, onWon } from '../features/feedback';
 import { useProgress, type FinishedSummary } from './progressStore';
 
 export type Screen = 'home' | 'game';
+/** Ferramenta ativa: cavar (abrir) ou bandeira. No celular é a barra; no computador, a tecla F. */
 export type InputMode = 'dig' | 'flag';
 
 const now = () => performance.now();
@@ -21,10 +33,9 @@ interface GameState {
   loss: LossReport | null;
   /** Pontos, moedas e recordes da partida que acabou de terminar. */
   summary: FinishedSummary | null;
-  /** Barra mobile: o que um toque faz. */
   inputMode: InputMode;
-  invertButtons: boolean;
-  leftHanded: boolean;
+  /** Modo Zen: esconde cabeçalho e dicas, deixa só o tabuleiro. */
+  zen: boolean;
   /** Há partida salva para continuar? */
   hasSave: boolean;
 
@@ -41,11 +52,9 @@ interface GameState {
   resume: () => void;
   persist: () => void;
   setInputMode: (mode: InputMode) => void;
-  setInvertButtons: (v: boolean) => void;
-  setLeftHanded: (v: boolean) => void;
+  toggleTool: () => void;
+  toggleZen: () => void;
 }
-
-const prefs = loadPrefs();
 
 /** Fila para gravações de progresso não se atropelarem (início do diário antes do fim da partida). */
 let progressQueue: Promise<unknown> = Promise.resolve();
@@ -68,7 +77,8 @@ export const useGameStore = create<GameState>((set, get) => {
     }));
   };
 
-  const afterAction = (game: Game, opened: { cell: CellId; dist: number }[], wasReady: boolean) => {
+  /** Depois de qualquer mudança no motor: atualiza a tela, salva e, se acabou, registra o resultado. */
+  const refresh = (game: Game, opened: { cell: CellId; dist: number }[], wasReady: boolean) => {
     const lastOpened = new Map<CellId, number>();
     for (const o of opened) lastOpened.set(o.cell, o.dist);
     set((s) => ({ version: s.version + 1, lastOpened, loss: game.lossReport() }));
@@ -81,6 +91,7 @@ export const useGameStore = create<GameState>((set, get) => {
     }
     if (game.finished) {
       set({ hasSave: false });
+      if (game.status === 'won') onWon();
       void enqueue(() => useProgress.getState().recordFinished(game)).then((summary) => {
         // Só mostra se o jogador ainda está nesta partida.
         if (get().game === game) set({ summary });
@@ -88,12 +99,16 @@ export const useGameStore = create<GameState>((set, get) => {
     }
   };
 
-  const act = (fn: (game: Game) => { changed: boolean; opened: { cell: CellId; dist: number }[] }) => {
+  /** Uma ação do jogador: aplica no motor e, se mudou algo, atualiza e toca o efeito. */
+  const act = (kind: 'dig' | 'flag', fn: (g: Game) => ActionResult) => {
     const { game } = get();
     if (!game || game.finished) return;
     const wasReady = game.status === 'ready';
     const r = fn(game);
-    if (r.changed) afterAction(game, r.opened, wasReady);
+    if (!r.changed) return;
+    refresh(game, r.opened, wasReady);
+    if (kind === 'flag') onFlag();
+    else if (game.status !== 'won') onOpened(r.opened.length, r.exploded);
   };
 
   return {
@@ -104,8 +119,7 @@ export const useGameStore = create<GameState>((set, get) => {
     loss: null,
     summary: null,
     inputMode: 'dig',
-    invertButtons: prefs.invertButtons,
-    leftHanded: prefs.leftHanded,
+    zen: false,
     hasSave: readSave() !== null,
 
     newGame: (config) => {
@@ -151,15 +165,19 @@ export const useGameStore = create<GameState>((set, get) => {
       set({ screen: 'home', game: null, summary: null, hasSave: readSave() !== null });
     },
 
-    dig: (cell) => act((game) => game.reveal(cell, now())),
+    dig: (cell) => act('dig', (game) => game.reveal(cell, now())),
 
-    // Bandeira em número aberto faz chording (útil no modo Bandeira do celular).
-    flag: (cell) =>
-      act((game) => (game.board.state[cell] === 1 ? game.chord(cell, now()) : game.toggleFlag(cell, now()))),
+    flag: (cell) => {
+      const { game } = get();
+      if (!game) return;
+      // Bandeira em número aberto faz chording (útil no modo Bandeira do celular).
+      const wasOpen = game.board.state[cell] === STATE_OPEN;
+      act(wasOpen ? 'dig' : 'flag', (g) => (wasOpen ? g.chord(cell, now()) : g.toggleFlag(cell, now())));
+    },
 
     tick: () => {
       const { game } = get();
-      if (game?.tick(now())) afterAction(game, [], false);
+      if (game?.tick(now())) refresh(game, [], false);
     },
 
     pause: () => {
@@ -177,13 +195,7 @@ export const useGameStore = create<GameState>((set, get) => {
     },
 
     setInputMode: (inputMode) => set({ inputMode }),
-    setInvertButtons: (invertButtons) => {
-      savePrefs({ invertButtons });
-      set({ invertButtons });
-    },
-    setLeftHanded: (leftHanded) => {
-      savePrefs({ leftHanded });
-      set({ leftHanded });
-    },
+    toggleTool: () => set((s) => ({ inputMode: s.inputMode === 'dig' ? 'flag' : 'dig' })),
+    toggleZen: () => set((s) => ({ zen: !s.zen })),
   };
 });

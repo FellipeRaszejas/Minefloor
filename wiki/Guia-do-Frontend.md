@@ -270,3 +270,111 @@ Rodar: `npm run test:frontend` na raiz. Todos são **testes de unidade** do moto
 - Os dados locais (moedas, recordes) podem ser editados pelo próprio jogador nas ferramentas do navegador. Aceito enquanto tudo é local; na Fase B o servidor passa a validar.
 - O tabuleiro não tem virtualização ainda (Sprint 5): em 100x100 há 10 mil elementos na página. Funciona no computador (medido: ~16 ms por clique), e por isso o celular é limitado a 2.500 células.
 - Ainda não há tela de pausa explícita: o relógio só pausa quando a aba fica oculta ou você volta ao menu.
+
+---
+
+# Atualização: Sprints 3 e 4 (temas, efeitos, som e atalhos)
+
+Esta seção explica o que entrou nas Sprints 3 e 4. A estrutura continua a mesma: o motor não sabe nada disso; quem cuida de aparência e som está fora dele.
+
+## 14. Preferências em estado reativo (`prefsStore.ts`)
+
+Até a Sprint 2, cada tela lia as preferências do `localStorage` quando precisava. A partir da Sprint 3 existe **um** lugar com as preferências, `usePrefs`, que é um store do Zustand.
+
+Quando o usuário muda algo (ex.: troca o tema), `update(patch)`:
+1. grava no `localStorage` (`savePrefs`);
+2. aplica os efeitos colaterais na função `apply`: põe o tema e o esquema de cores como atributos no `<html>` (`data-theme`, `data-scheme`) e envia os volumes ao motor de som;
+3. avisa as telas que assinam o store, que se redesenham.
+
+Por que atributos no `<html>`? Porque o CSS escolhe as cores pelo atributo (`[data-theme='neon'] { --mf-bg: ... }`). Assim **trocar de tema não passa por JavaScript nas células**: é o navegador que recalcula as cores. Esse é o motivo de o tema trocar sem recarregar a página.
+
+## 15. Temas e cores (`index.css`)
+
+Cada tema é um bloco de **variáveis CSS** (`--mf-bg`, `--mf-cell-closed`, `--mf-n1`...). São seis temas: Clássico, Neon, Glassmorphism, Pastel, Flat e Alto Contraste.
+
+Alguns temas têm efeitos próprios, feitos só com CSS:
+
+| Tema | Como é feito |
+|---|---|
+| Glassmorphism | `backdrop-filter: blur(...)` nos painéis: o fundo aparece desfocado atrás do cartão |
+| Neon | contorno luminoso (`box-shadow`) nas células abertas |
+| Flat | `box-shadow: none` em tudo |
+| Alto contraste | contorno branco nas células fechadas e texto preto nos botões amarelos |
+
+**Cores dos números** (`data-scheme`) sobrepõem as cores do tema. Como vêm depois no arquivo, ganham na disputa (ambos têm o mesmo "peso" de seletor, então a ordem decide).
+
+## 16. Como um número vira tela (`NumberGlyph.tsx`, `domino.ts`)
+
+Um número pode aparecer de três jeitos (preferência "Estilo dos números"):
+
+- **Dígito:** o próprio número, como texto.
+- **Dominó (modo daltônico):** pontos desenhados em SVG. Um número é dividido em *faces* de no máximo 6 pontos. Assim 24 (o máximo com bombas múltiplas) vira quatro faces. A função `dominoFaces(n)` faz essa divisão e é testada: a soma das faces é sempre igual ao número.
+- **Padrões:** o número continua em texto e o fundo ganha uma textura (listras, pontos ou xadrez), escolhida por `n % 4`. O desenho é feito pelo CSS (`data-pat` na célula).
+
+A cor do número vem de `var(--mf-n1)` até `var(--mf-n8)`. Acima de 8 bombas, usa a cor do 8.
+
+**Skins** (`render/skins.ts`) são só dicionários de emoji: `FLAG_ICONS` e `BOMB_ICONS`. A preferência escolhe a chave; a célula mostra o símbolo.
+
+## 17. Efeitos de partícula (`render/fx.ts`)
+
+Explosão e confete são desenhados num `<canvas>` fixo sobre a página (classe `mf-fx`, com `pointer-events: none`, então não bloqueia cliques).
+
+Como funciona:
+1. a primeira partícula cria o canvas (`ensure`);
+2. cada partícula tem posição, velocidade, cor e tempo de vida;
+3. um laço `requestAnimationFrame` (`step`) move tudo a cada quadro, aplica gravidade e apaga as partículas que morreram;
+4. quando não há mais partículas, o laço para. Assim não consome CPU quando parado.
+
+Quem pede o efeito é `feedback.ts`. Se o usuário ativou "reduzir movimento" no sistema, `reducedMotion()` impede o efeito.
+
+## 18. Som procedural (`audio/audio.ts`)
+
+**Nenhum arquivo de áudio.** Cada som é gerado na hora:
+- um **oscilador** (`OscillatorNode`) produz uma onda (quadrada, senoide, triângulo);
+- um **envelope** (`GainNode` com rampas) faz o som subir rápido e cair devagar, para não estalar;
+- a **explosão** é ruído branco, cortado por um filtro passa-baixa (`BiquadFilterNode`) e com decaimento.
+
+Dois barramentos (`GainNode`) controlam o volume: um para efeitos e outro para música. O volume final é `controle × nível base`. Mudo zera os dois.
+
+**Combo musical:** cada abertura dentro de 1,2 s sobe um degrau numa escala pentatônica. A função `comboFrequency(step)` converte o degrau em frequência; ela é pura e testada. Pentatônica foi escolhida porque qualquer combinação de notas dela soa bem.
+
+**Música de fundo:** uma progressão de quatro acordes repetida a cada 2,4 s, em volume baixo. É um `setInterval` que agenda notas.
+
+**Política de autoplay:** navegadores só deixam tocar som depois de um gesto do usuário. `App.tsx` escuta o primeiro clique ou tecla e chama `audio.unlock()`, que cria o contexto de áudio. Antes disso, os sons são ignorados em silêncio.
+
+## 19. Atalhos e preferências de controle (`input/keys.ts`, `PreferencesPanel.tsx`)
+
+Os atalhos são um mapa `ação → tecla`. Há cinco ações: reiniciar, ferramenta bandeira, Zen, silenciar e voltar ao menu.
+
+- `actionForKey(tecla, mapa)` descobre a ação de uma tecla (sem diferenciar maiúscula).
+- `findConflict` impede duas ações com a mesma tecla. Ao remapear, se a tecla já for de outra ação, a tela avisa em vez de sobrescrever.
+- `isReserved` bloqueia teclas que o navegador usa (Tab, Enter, Shift...).
+
+Na tela de preferências, "Alterar" entra no modo captura: um listener em fase de captura (`addEventListener(..., true)`) pega a próxima tecla antes de qualquer outro código.
+
+## 20. Modo Zen, ferramenta bandeira e destaque de vizinhos
+
+- **Ferramenta bandeira (F, ou botão):** no computador, inverte o botão do mouse. Com a ferramenta ativa, o esquerdo marca bandeira. O cursor muda: pá quando cava, bandeira quando marca (cursor em SVG, no CSS).
+- **Modo Zen (Z):** esconde o cabeçalho e as dicas, deixando só o tabuleiro. Um botão discreto no canto sai do modo.
+- **Destaque de vizinhos:** ao passar o mouse sobre um número aberto, as células vizinhas ganham um contorno. Isso é feito **direto no DOM** (`classList.add`), sem passar pelo React: são só 8 elementos, e fazer pelo React exigiria redesenhar o tabuleiro a cada movimento do mouse.
+
+## 21. Fundo que acompanha o mouse (parallax)
+
+`App.tsx` guarda a posição do mouse em duas variáveis CSS (`--mf-px`, `--mf-py`). Um pseudo-elemento de fundo (`body::before`) se desloca conforme essas variáveis. O efeito só liga com mouse de verdade (`hover: hover` e `pointer: fine`) e pode ser desligado nas preferências.
+
+## 22. Vibração (`audio/haptics.ts`)
+
+`navigator.vibrate` aceita um número (duração em ms) ou uma lista (vibra, pausa, vibra...). Bandeira: pulso curto. Explosão: padrão longo. No iPhone a API não existe, e a função simplesmente não faz nada.
+
+## 23. Migração de preferências (`storage/prefs.ts`)
+
+Esta é a parte mais importante para **não perder dados** de quem já usou o jogo.
+
+`migratePrefs(dado)` é a única porta de entrada: qualquer coisa lida do `localStorage` passa por ela. Ela:
+- aceita dado de qualquer versão, porque campos ausentes viram o padrão;
+- troca valores inválidos pelo padrão (tema que não existe → Clássico);
+- limita volumes entre 0 e 1;
+- mescla atalhos salvos com os padrões: se só um atalho foi salvo, os outros continuam valendo;
+- ignora ações desconhecidas.
+
+A versão do formato (`schemaVersion`) subiu de 2 para 3. Quem tinha só as preferências da Sprint 2 continua com idioma, botões invertidos e última configuração, e ganha os valores novos automaticamente. Teste em `prefs.test.ts`.
